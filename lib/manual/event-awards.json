@@ -1,0 +1,106 @@
+{
+  "source": "https://ftc-events.firstinspires.org/2026/awards",
+  "updated": "2026-12-06",
+  "awards": [
+    {
+      "name": "Connect Award",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Connect Award 2nd Place",
+      "exampleEvent": "AUPYQ"
+    },
+    {
+      "name": "Control Award",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Control Award 2nd Place",
+      "exampleEvent": "AUPYQ"
+    },
+    {
+      "name": "Control Award 3rd Place",
+      "exampleEvent": "KZALQ2"
+    },
+    {
+      "name": "Design Award",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Design Award 2nd Place",
+      "exampleEvent": "AUPYQ"
+    },
+    {
+      "name": "Finalist Alliance - 1st Team Selected",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Finalist Alliance - Captain",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Innovate Award sponsored by RTX",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Innovate Award sponsored by RTX 2nd Place",
+      "exampleEvent": "AUPYQ"
+    },
+    {
+      "name": "Inspire Award",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Inspire Award 2nd Place",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Inspire Award 3rd Place",
+      "exampleEvent": "AUPYQ"
+    },
+    {
+      "name": "Judges' Choice Award",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Reach Award",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Reach Award 2nd Place",
+      "exampleEvent": "AUPYQ"
+    },
+    {
+      "name": "Reach Award 3rd Place",
+      "exampleEvent": "KZALQ2"
+    },
+    {
+      "name": "Sustain Award",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Sustain Award 2nd Place",
+      "exampleEvent": "AUPYQ"
+    },
+    {
+      "name": "Think Award",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Think Award 2nd Place",
+      "exampleEvent": "AUPYQ"
+    },
+    {
+      "name": "Volunteer Award",
+      "exampleEvent": "CAONKAQ"
+    },
+    {
+      "name": "Winning Alliance - 1st Team Selected",
+      "exampleEvent": "AUBRQ1"
+    },
+    {
+      "name": "Winning Alliance - Captain",
+      "exampleEvent": "AUBRQ1"
+    }
+  ]
+}
