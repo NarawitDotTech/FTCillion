@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS plays (submission TEXT PRIMARY KEY, question TEXT NOT NULL, idea TEXT NOT NULL, verdict TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS by_question_idea ON plays(question,idea);

@@ -1,52 +1,46 @@
 import "server-only";
-import {DatabaseSync} from "node:sqlite";
+import {getCloudflareContext} from "@opennextjs/cloudflare";
 import {createHmac,randomBytes} from "node:crypto";
-import {mkdirSync} from "node:fs";
-import {dirname,resolve} from "node:path";
 import {validVerdict,type Verdict} from "./verdict";
 
-let database: DatabaseSync;
-let secret: string;
-function open() {
-  if(database)return database;
-  const path=resolve(process.env.FTCILLIANT_DB_PATH || ".data/frequencies.sqlite");
-  mkdirSync(dirname(path),{recursive:true});
-  const db=new DatabaseSync(path);
-  db.exec(`PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;
-    CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS plays (
-      submission TEXT PRIMARY KEY, question TEXT NOT NULL, idea TEXT NOT NULL, verdict TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS by_question_idea ON plays(question,idea);`);
-  db.prepare("INSERT OR IGNORE INTO config VALUES ('salt',?)").run(randomBytes(32).toString("hex"));
-  secret=String(db.prepare("SELECT value FROM config WHERE key='salt'").get()?.value);
-  database=db;
-  return db;
+type Statement={bind(...values:unknown[]):Statement;first<T>():Promise<T|null>;run():Promise<unknown>};
+type Database={prepare(sql:string):Statement};
+async function binding():Promise<Database|null>{
+  let environment: {FTCILLIANT_DB?:Database};
+  try {
+    environment=(await getCloudflareContext()).env as unknown as {FTCILLIANT_DB?:Database};
+  } catch {
+    return null;
+  }
+  if(!environment.FTCILLIANT_DB)throw Error("Missing FTCILLIANT_DB binding");
+  return environment.FTCILLIANT_DB;
 }
-
-function ideaKey(question:string,answer:string) {
+async function local(){return import("./frequencies-local");}
+async function key(db:Database,question:string,answer:string){
+  await db.prepare("INSERT OR IGNORE INTO config (key,value) VALUES ('salt',?)").bind(randomBytes(32).toString("hex")).run();
+  const row=await db.prepare("SELECT value FROM config WHERE key='salt'").first<{value:string}>();
+  if(!row)throw Error("Missing database salt");
   let idea=answer.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^(a|an|the) /,"");
   if(/^(nylon )?(zip|cable) ?ties?$/.test(idea)||/^(nylon )?(zip|cable) ?tie$/.test(idea))idea="cable tie";
   if(/^(winning (the )?)?inspire( award)?$/.test(idea))idea="inspire award";
-  return createHmac("sha256",secret).update(question+"\0"+idea).digest("hex");
+  return createHmac("sha256",row.value).update(question+"\0"+idea).digest("hex");
 }
-export function sample(question:string,answer:string) {
-  const db=open();
-  const idea=ideaKey(question,answer);
-  const row=db.prepare("SELECT count(*) AS total, count(CASE WHEN idea=? THEN 1 END) AS matches FROM plays WHERE question=?").get(idea,question)!;
-  return {total:Number(row.total),matches:Number(row.matches)};
+export async function sample(question:string,answer:string){
+  const db=await binding();if(!db)return (await local()).sample(question,answer);
+  const idea=await key(db,question,answer);
+  const row=await db.prepare("SELECT count(*) AS total, count(CASE WHEN idea=? THEN 1 END) AS matches FROM plays WHERE question=?").bind(idea,question).first<{total:number;matches:number}>();
+  if(!row)throw Error("Database unavailable");
+  return row;
 }
-export function acceptedPlay(id:string,question:string,answer:string):Verdict|undefined {
-  const db=open();
-  const row=db.prepare("SELECT question,idea,verdict FROM plays WHERE submission=?").get(id);
+export async function acceptedPlay(id:string,question:string,answer:string):Promise<Verdict|undefined>{
+  const db=await binding();if(!db)return (await local()).acceptedPlay(id,question,answer);
+  const row=await db.prepare("SELECT question,idea,verdict FROM plays WHERE submission=?").bind(id).first<{question:string;idea:string;verdict:string}>();
   if(!row)return;
-  if(row.question!==question||row.idea!==ideaKey(question,answer))throw new Error("Conflicting submission");
-  const verdict=JSON.parse(String(row.verdict));
-  if(!validVerdict(verdict))throw new Error("Invalid saved verdict");
-  return verdict;
+  if(row.question!==question||row.idea!==await key(db,question,answer))throw Error("Conflicting submission");
+  const verdict:unknown=JSON.parse(row.verdict);if(!validVerdict(verdict))throw Error("Invalid saved verdict");return verdict;
 }
-export function recordPlay(id:string,question:string,answer:string,verdict:Verdict) {
-  const db=open();
-  db.prepare("INSERT OR IGNORE INTO plays VALUES (?,?,?,?)").run(id,question,ideaKey(question,answer),JSON.stringify(verdict));
-  return acceptedPlay(id,question,answer)!;
+export async function recordPlay(id:string,question:string,answer:string,verdict:Verdict){
+  const db=await binding();if(!db)return (await local()).recordPlay(id,question,answer,verdict);
+  await db.prepare("INSERT OR IGNORE INTO plays VALUES (?,?,?,?)").bind(id,question,await key(db,question,answer),JSON.stringify(verdict)).run();
+  const result=await acceptedPlay(id,question,answer);if(!result)throw Error("Missing verdict");return result;
 }

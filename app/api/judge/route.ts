@@ -18,11 +18,11 @@ export async function POST(request: Request) {
   }
   try {
     const answer=body.answer.trim();
-    const prior=acceptedPlay(id,question[0],answer);
+    const prior=await acceptedPlay(id,question[0],answer);
     if(prior)return Response.json(prior);
-    const history=sample(question[0],answer);
+    const history=await sample(question[0],answer);
     const result=await judge(question,answer,body.context?.trim(),history);
-    return Response.json(result.tier==="Try again"?result:recordPlay(id,question[0],answer,result));
+    return Response.json(result.tier==="Try again"?result:await recordPlay(id,question[0],answer,result));
   } catch {
     return Response.json({error:"Judging unavailable."}, {status:503});
   }

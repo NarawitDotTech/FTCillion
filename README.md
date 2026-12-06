@@ -40,3 +40,7 @@ Append a unique stable ID, category and plain-language prompt to `questions` in 
 
 After 60 seconds without input, the game pauses at the menu and shows a centered ftcilliant wordmark. Move the mouse 25 pixels, tap a touch screen, or press Enter to wake it. Waking the screensaver or refreshing the page (including F5) asks whether to continue or delete the local save. Continue returns to the menu after wake and resumes an unfinished round after refresh. Delete saved game clears this browser’s ftcilliant progress. Anonymous community counts stay on the server.
 # FTCillion
+
+## Cloudflare Workers
+
+Create a D1 database named `ftcilliant`, bind it as `FTCILLIANT_DB` to the Worker, and run the SQL in `migrations/0001_init.sql` against it before judging. Add the D1 binding and its database ID to `wrangler.jsonc` for Wrangler deployments, or configure the binding in the Cloudflare dashboard. Set `JEV_AI_BASE_URL`, `JEV_AI_MODEL`, and the secret `JEV_AI_API_KEY` in the Worker settings. Run `npm run deploy:cloudflare` after configuring the account and binding. For the Cloudflare build command use `npx opennextjs-cloudflare build`, and deploy command `npx opennextjs-cloudflare deploy`. The local SQLite database remains available for regular Next.js development.
