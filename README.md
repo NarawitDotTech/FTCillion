@@ -39,3 +39,4 @@ Append a unique stable ID, category and plain-language prompt to `questions` in 
 ## Booth mode
 
 After 60 seconds without input, the game pauses at the menu and shows a centered ftcilliant wordmark. Move the mouse 25 pixels, tap a touch screen, or press Enter to wake it. Waking the screensaver or refreshing the page (including F5) asks whether to continue or delete the local save. Continue returns to the menu after wake and resumes an unfinished round after refresh. Delete saved game clears this browser’s ftcilliant progress. Anonymous community counts stay on the server.
+# FTCillion
