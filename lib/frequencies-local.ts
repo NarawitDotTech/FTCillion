@@ -7,7 +7,7 @@ import {validVerdict,type Verdict} from "./verdict";
 
 let database: DatabaseSync;
 let secret: string;
-function open() {
+export function open() {
   if(database)return database;
   const path=resolve(process.env.FTCILLIANT_DB_PATH || ".data/frequencies.sqlite");
   mkdirSync(dirname(path),{recursive:true});

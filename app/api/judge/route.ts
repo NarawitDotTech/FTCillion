@@ -23,7 +23,8 @@ export async function POST(request: Request) {
     const history=await sample(question[0],answer);
     const result=await judge(question,answer,body.context?.trim(),history);
     return Response.json(result.tier==="Try again"?result:await recordPlay(id,question[0],answer,result));
-  } catch {
+  } catch (error) {
+    console.error("Solo judge request failed", error instanceof Error ? error.message : "Unknown error");
     return Response.json({error:"Judging unavailable."}, {status:503});
   }
 }

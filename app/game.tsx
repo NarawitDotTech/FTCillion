@@ -3,12 +3,14 @@ import {useEffect, useRef, useState, useCallback, type CSSProperties} from "reac
 import {shuffle, type Question} from "../lib/questions";
 import {tiers, pollenByTier, pollinationMs, validVerdict, type Verdict} from "../lib/verdict";
 
-import {restore,saveKey,roundSeconds,type Entry,type Progress} from "../lib/progress";
+import {restore,saveKey,roundSeconds,savedTeams,openTeam,teamKey,type Team,type Entry,type Progress} from "../lib/progress";
 import {rarityColors,gardenAt} from "../lib/garden";
 import {ShareCard} from "./share-card";
+import {usePollenSound} from "./use-pollen-sound";
 import {Hive} from "./hive";
 
-export default function Game({initialDeck,sleeping,resumeOnLoad}: {initialDeck:Question[];sleeping:boolean;resumeOnLoad:boolean}) {
+export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: {initialDeck:Question[];sleeping:boolean;resumeOnLoad:boolean;reloadProfile:()=>void}) {
+  const sound=usePollenSound();
   const [deck,setDeck] = useState(initialDeck);
   const [menu,setMenu] = useState(true);
   const [started,setStarted] = useState(false);
@@ -45,11 +47,20 @@ export default function Game({initialDeck,sleeping,resumeOnLoad}: {initialDeck:Q
   const [saveError,setSaveError]=useState(false);
   const [submissionId,setSubmissionId]=useState("");
   const [history,setHistory]=useState<Entry[]>([]);
+  const [team,setTeam]=useState<Team>();
+  const [teamName,setTeamName]=useState("");
+  const [teamNumber,setTeamNumber]=useState("");
+  const [profiles,setProfiles]=useState<Team[]>([]);
+  const [selectedTeam,setSelectedTeam]=useState("");
+  const [profileError,setProfileError]=useState("");
   const log=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     try {
       const saved=restore();
+      setProfiles(savedTeams());
       if(saved){
+        setTeam(saved.team);
+        setTeamName(saved.team?.name??"");setTeamNumber(saved.team?.number??"");
         const old=saved.run;
         const validRun=old && Number.isInteger(old.start) && old.start>=0 && old.start<=saved.round && Number.isInteger(old.length) && old.length>=1 && old.length<=99 && Number.isInteger(old.duration) && old.duration>=5 && old.duration<=180 && Number.isSafeInteger(old.initialScore) && old.initialScore>=0 && old.initialScore<=saved.score;
         const session=validRun?old:{start:saved.round,length:7,duration:roundSeconds,initialScore:saved.score};
@@ -65,10 +76,15 @@ export default function Game({initialDeck,sleeping,resumeOnLoad}: {initialDeck:Q
   },[resumeOnLoad]);
   useEffect(()=>{
     if(!ready||!started)return;
-    const snapshot:Progress={run,deck:deck.map(q=>q[0]),round,score,answer,context,verdict,seconds,canClarify,id:submissionId,history,paused};
-    try{localStorage.setItem(saveKey,JSON.stringify(snapshot));setSaveError(false);}
+    const snapshot:Progress={team,run,deck:deck.map(q=>q[0]),round,score,answer,context,verdict,seconds,canClarify,id:submissionId,history,paused};
+    try{
+      const raw=JSON.stringify(snapshot);
+      localStorage.setItem(saveKey,raw);
+      if(team)localStorage.setItem(teamKey(team.number),raw);
+      setSaveError(false);
+    }
     catch{setSaveError(true);}
-  },[ready,started,deck,round,score,answer,context,verdict,canClarify,submissionId,history,paused,seconds,run]);
+  },[ready,started,deck,round,score,answer,context,verdict,canClarify,submissionId,history,paused,seconds,run,team]);
   const help = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const question = deck[round % deck.length];
@@ -102,9 +118,28 @@ export default function Game({initialDeck,sleeping,resumeOnLoad}: {initialDeck:Q
   },[flightStart,paused,reduced]);
   function start(){setStarted(true);setMenu(false);}
 
+  function switchTeam(number:string){
+    try{
+      if(openTeam(number)){reloadProfile();return true;}
+    }catch{}
+    setProfileError("Could not open that team's save.");
+    return false;
+  }
+
   function beginRun(){
     const length=Number(countInput),duration=Number(timeInput);
     if(!Number.isInteger(length)||length<1||length>99||!Number.isInteger(duration)||duration<5||duration>180)return;
+    const name=teamName.trim(),number=teamNumber.trim().replace(/^0+(?=\d)/,"");
+    if(!name||!/^\d{1,8}$/.test(number)||Number(number)===0){
+      setProfileError("Enter a team name and a positive team number.");
+      return;
+    }
+    setProfileError("");
+    if(number!==team?.number && profiles.some(profile=>profile.number===number)){
+      switchTeam(number);
+      return;
+    }
+    setTeam({name,number});
     const index=started && !finished && scored?round+1:round;
     if(index!==round && index%deck.length===0)setDeck(shuffle(question[0]));
     setRound(index);setRun({start:index,length,duration,initialScore:score});setSeconds(duration);
@@ -113,6 +148,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad}: {initialDeck:Q
   }
   async function submit() {
     if (!answer.trim() || locked.current || scored || expired) return;
+    sound.prepare();
     locked.current = true;
     setPending(true); setFailed(false); setVerdict(null);
     try {
@@ -121,6 +157,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad}: {initialDeck:Q
       const result:unknown = await response.json();
       if (!validVerdict(result)) throw new Error();
       if(result.tier!=="Try again"){
+        sound.play();
         setHistory(entries=>[...entries,{roundNumber:round+1,prompt:question[2],answer,verdict:result}]);
         setScore(value=>value+pollenByTier[result.tier]);
         if(!paused && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setFlightStart(performance.now());
@@ -145,7 +182,9 @@ export default function Game({initialDeck,sleeping,resumeOnLoad}: {initialDeck:Q
   return <main data-motion={paused||reduced?"still":"on"} className={menu?"arcade home":"arcade playing"}>
     <Hive color={rarity} score={score} gain={gain} garden={garden} flightStart={flightStart} menu={menu} pending={pending} celebrating={scored&&!diving} still={paused||reduced}/>
     <header><div className="brand"><span className="honeylogo" aria-hidden="true"/>ftcilliant</div><nav>
+      {menu&&<a className="match-link" href="/multiplayer">Red vs Blue</a>}
       {!menu&&<button disabled={pending||diving} onClick={()=>setMenu(true)}>Menu</button>}
+      <button aria-label="Sound effects" aria-pressed={sound.enabled} disabled={pending} onClick={sound.toggle}>Sound {sound.enabled?"on":"off"}</button>
       <button onClick={()=>{setHelpOpen(true);help.current?.showModal();}}>How to play</button>
       <button aria-label={paused?"Resume animation":"Pause animation"} aria-pressed={paused} disabled={reduced} title={reduced?"Reduced motion enabled":paused?"Resume animation":"Pause animation"} onClick={()=>setPaused(v=>!v)}>{paused||reduced?"▶":"Ⅱ"}</button>
     </nav></header>
@@ -153,14 +192,25 @@ export default function Game({initialDeck,sleeping,resumeOnLoad}: {initialDeck:Q
       <p className="kicker"><i/> BIOBUZZ ARCADE</p>
       <h1><span>Hive</span><br/>Dive</h1>
       <p className="tagline">Fly POLLEN to your FLOWER. The rarer your FTC idea, the taller it grows.</p>
+      {team&&<p className="run-summary">Team {team.number} · {team.name}</p>}
       {finished&&<p className="run-summary">Dive complete · {score-run.initialScore} pollen in {run.length} questions</p>}
       {(!started||finished||configuring)?<form className="run-setup" onSubmit={e=>{e.preventDefault();beginRun();}}>
+        {!team&&<div><label>Team name<input name="teamName" maxLength={60} required value={teamName} onChange={e=>setTeamName(e.target.value)}/></label>
+        <label>Team number<input name="teamNumber" inputMode="numeric" pattern="[0-9]{1,8}" maxLength={8} required value={teamNumber} onChange={e=>setTeamNumber(e.target.value)}/></label></div>}
         <div><label>Questions<input type="number" min="1" max="99" required value={countInput} onChange={e=>setCountInput(e.target.value)}/></label>
         <label>Seconds per answer<input type="number" min="5" max="180" required value={timeInput} onChange={e=>setTimeInput(e.target.value)}/></label></div>
         <button ref={launch} className="primary start" disabled={!ready} type="submit">Start dive</button>
         {started&&!finished&&<button type="button" onClick={()=>setConfiguring(false)}>Cancel</button>}
       </form>:<><button ref={launch} className="primary start" disabled={!ready} onClick={start}>Resume dive</button>
       <button className="logbutton" onClick={()=>setConfiguring(true)}>Set up new dive</button></>}
+      {team&&<button className="logbutton" onClick={()=>{
+        try{localStorage.removeItem(saveKey);reloadProfile();}
+        catch{setProfileError("Could not switch teams. Check this browser’s storage settings.");}
+      }}>Switch teams</button>}
+      {!team&&profiles.length>0&&<div className="team-picker"><label>Returning team<select value={selectedTeam} onChange={e=>setSelectedTeam(e.target.value)}>
+        <option value="">Choose your team</option>{profiles.map(profile=><option key={profile.number} value={profile.number}>{profile.number} · {profile.name}</option>)}
+      </select></label><button disabled={!selectedTeam} onClick={()=>switchTeam(selectedTeam)}>Open saved dive</button></div>}
+      {profileError&&<p className="run-summary" role="alert">{profileError}</p>}
       {history.length>0&&<ShareCard score={score} history={history} runStart={run.start}/>}
       {started&&<button className="logbutton" onClick={()=>log.current?.showModal()}>Flight log · {score} pollen</button>}
     </section><footer><span>FTC QUESTION GAME</span><span>{deck.length} QUESTIONS &nbsp; / &nbsp; 7 TIERS</span></footer></>:<>

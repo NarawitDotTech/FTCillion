@@ -9,6 +9,7 @@ const wakeDistance=25;
 
 export default function Booth({initialDeck}:{initialDeck:Question[]}){
   const [entry,setEntry]=useState<"checking"|"choose"|"wake-choice"|"continue"|"new">("checking");
+  const [profileVersion,setProfileVersion]=useState(0);
   const [sleeping,setSleeping]=useState(false);
   const [saverReady,setSaverReady]=useState(false);
   const [still,setStill]=useState(false);
@@ -60,14 +61,63 @@ export default function Booth({initialDeck}:{initialDeck:Question[]}){
     };
   },[]);
 
-  function clearSave(){
+  useEffect(()=>{
+    const held=new Set<string>();
+    let enabled=false;
+    let requesting=false;
+
+    async function fullscreen(){
+      if(!enabled || requesting || document.fullscreenElement || !document.fullscreenEnabled)return;
+      requesting=true;
+      try{
+        await document.documentElement.requestFullscreen();
+        if(!enabled && document.fullscreenElement)await document.exitFullscreen();
+      }catch{
+        // A browser can deny the request. The next click can retry.
+      }finally{requesting=false;}
+    }
+
+    function keyDown(event:KeyboardEvent){
+      const key=event.key.toLowerCase();
+      if(key!=="y" && key!=="k")return;
+      const target=event.target;
+      if(event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
+        (target instanceof HTMLElement && (target.isContentEditable || target.closest("input,textarea,select"))))return;
+      held.add(key);
+      if(!held.has("y") || !held.has("k"))return;
+      event.preventDefault();
+      enabled=!enabled;
+      if(enabled)void fullscreen();
+      else if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});
+    }
+
+    const keyUp=(event:KeyboardEvent)=>held.delete(event.key.toLowerCase());
+    const reset=()=>held.clear();
+    window.addEventListener("keydown",keyDown);
+    window.addEventListener("keyup",keyUp);
+    window.addEventListener("blur",reset);
+    window.addEventListener("click",fullscreen,true);
+    return ()=>{
+      window.removeEventListener("keydown",keyDown);
+      window.removeEventListener("keyup",keyUp);
+      window.removeEventListener("blur",reset);
+      window.removeEventListener("click",fullscreen,true);
+    };
+  },[]);
+
+  function reloadProfile(){
+    setEntry("new");
+    setProfileVersion(value=>value+1);
+  }
+
+  function switchTeams(){
     try{
       localStorage.removeItem(saveKey);
       setEntry("new");
-    }catch{setError("Could not delete the save. Check this browser’s storage settings or choose Continue.");}
+    }catch{setError("Could not switch teams. Check this browser’s storage settings or choose Continue.");}
   }
   return <>
-    {(entry==="continue"||entry==="new")&&<Game initialDeck={initialDeck} sleeping={sleeping} resumeOnLoad={entry==="continue"}/>}
+    {(entry==="continue"||entry==="new")&&<Game key={profileVersion} reloadProfile={reloadProfile} initialDeck={initialDeck} sleeping={sleeping} resumeOnLoad={entry==="continue"}/>}
     {saverReady&&<div className="booth-saver" data-visible={sleeping} data-still={still} aria-hidden={!sleeping} inert={!sleeping}>
       <div className="saver-glow" aria-hidden="true"/>
       <div className="saver-pollen" aria-hidden="true">{Array.from({length:30},(_,i)=><i key={i} style={{
@@ -84,8 +134,8 @@ export default function Booth({initialDeck}:{initialDeck:Question[]}){
     </div>}
     {!sleeping&&(entry==="choose"||entry==="wake-choice")?<main className="booth-choice"><section aria-labelledby="booth-title">
         <p className="kicker">ftcilliant</p><h2 id="booth-title">Continue the saved game?</h2>
-        <p>Continue playing, or delete this browser’s flower, pollen and flight log to start fresh.</p>
-        <div><button className="primary" autoFocus onClick={()=>setEntry(entry==="wake-choice"?"new":"continue")}>Continue</button><button onClick={clearSave}>Delete saved game</button></div>
+        <p>Continue the current game or switch teams.</p>
+        <div><button className="primary" autoFocus onClick={()=>setEntry(entry==="wake-choice"?"new":"continue")}>Continue</button><button onClick={switchTeams}>Switch teams</button></div>
         {error&&<p role="alert">{error}</p>}
       </section></main>:null}
   </>;
