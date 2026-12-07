@@ -10,7 +10,7 @@ import {usePollenSound} from "./use-pollen-sound";
 import {BeeSprite,TeamButtonContent} from "./bee-sprite";
 import {Hive} from "./hive";
 
-export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: {initialDeck:Question[];sleeping:boolean;resumeOnLoad:boolean;reloadProfile:()=>void}) {
+export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoad,reloadProfile}: {initialDeck:Question[];archivedQuestions:Question[];sleeping:boolean;resumeOnLoad:boolean;reloadProfile:()=>void}) {
   const sound=usePollenSound();
   const [deck,setDeck] = useState(initialDeck);
   const [deckStart,setDeckStart] = useState(0);
@@ -58,13 +58,13 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
   const log=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     try {
-      const saved=restore(initialDeck);
-      setProfiles(savedTeams(initialDeck));
+      const saved=restore(initialDeck,archivedQuestions);
+      setProfiles(savedTeams(initialDeck,archivedQuestions));
       if(saved){
         setTeam(saved.team);
         setTeamName(saved.team?.name??"");setTeamNumber(saved.team?.number??"");
         const old=saved.run;
-        const validRun=old && Number.isInteger(old.start) && old.start>=0 && old.start<=saved.round && Number.isInteger(old.length) && old.length>=1 && old.length<=99 && Number.isInteger(old.duration) && old.duration>=5 && old.duration<=180 && Number.isSafeInteger(old.initialScore) && old.initialScore>=0 && old.initialScore<=saved.score;
+        const validRun=old && Number.isInteger(old.start) && old.start>=0 && old.start<=saved.round && Number.isInteger(old.length) && old.length>=1 && old.length<=initialDeck.length && Number.isInteger(old.duration) && old.duration>=5 && old.duration<=180 && Number.isSafeInteger(old.initialScore) && old.initialScore>=0 && old.initialScore<=saved.score;
         const session=validRun?old:{start:saved.round,length:7,duration:roundSeconds,initialScore:saved.score};
         if(resumeOnLoad && saved.round-session.start<session.length)setMenu(false);
         setRun(session);setCountInput(String(session.length));setTimeInput(String(session.duration));
@@ -122,7 +122,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
 
   function switchTeam(number:string){
     try{
-      if(openTeam(number,initialDeck)){reloadProfile();return true;}
+      if(openTeam(number,initialDeck,archivedQuestions)){reloadProfile();return true;}
     }catch{}
     setProfileError("Could not open that team's save.");
     return false;
@@ -130,7 +130,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
 
   function beginRun(){
     const length=Number(countInput),duration=Number(timeInput);
-    if(!Number.isInteger(length)||length<1||length>99||!Number.isInteger(duration)||duration<5||duration>180)return;
+    if(!Number.isInteger(length)||length<1||length>initialDeck.length||!Number.isInteger(duration)||duration<5||duration>180)return;
     const name=teamName.trim(),number=teamNumber.trim().replace(/^0+(?=\d)/,"");
     if(!name||!/^\d{1,8}$/.test(number)||Number(number)===0){
       setProfileError("Enter a team name and a positive team number.");
@@ -193,13 +193,13 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
     {menu?<><section className="titlecard">
       <p className="kicker"><i/> BIOBUZZ ARCADE</p>
       <h1><span>Hive</span><br/>Dive</h1>
-      <p className="tagline">Fly POLLEN to your FLOWER. The rarer your FTC idea, the taller it grows.</p>
+      <p className="tagline">Name a motor, a tool, or a mechanism. The rarer your answer, the taller your flower grows.</p>
       {team&&<p className="run-summary">Team {team.number} · {team.name}</p>}
       {finished&&<p className="run-summary">Dive complete · {score-run.initialScore} pollen in {run.length} questions</p>}
       {(!started||finished||configuring)?<form className="run-setup" onSubmit={e=>{e.preventDefault();beginRun();}}>
         {!team&&<div><label>Team name<input name="teamName" maxLength={60} required value={teamName} onChange={e=>setTeamName(e.target.value)}/></label>
         <label>Team number<input name="teamNumber" inputMode="numeric" pattern="[0-9]{1,8}" maxLength={8} required value={teamNumber} onChange={e=>setTeamNumber(e.target.value)}/></label></div>}
-        <div><label>Questions<input type="number" min="1" max="99" required value={countInput} onChange={e=>setCountInput(e.target.value)}/></label>
+        <div><label>Questions<input type="number" min="1" max={initialDeck.length} required value={countInput} onChange={e=>setCountInput(e.target.value)}/></label>
         <label>Seconds per answer<input type="number" min="5" max="180" required value={timeInput} onChange={e=>setTimeInput(e.target.value)}/></label></div>
         <button ref={launch} className="primary start" disabled={!ready} type="submit"><BeeSprite/> Start dive</button>
         {started&&!finished&&<button type="button" onClick={()=>setConfiguring(false)}>Cancel</button>}
@@ -215,7 +215,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
       {profileError&&<p className="run-summary" role="alert">{profileError}</p>}
       {history.length>0&&<ShareCard score={score} history={history} runStart={run.start}/>}
       {started&&<button className="logbutton" onClick={()=>log.current?.showModal()}>Flight log · {score} pollen</button>}
-    </section><footer><span>FTC QUESTION GAME</span><span>{initialDeck.length} QUESTIONS &nbsp; / &nbsp; 7 TIERS</span></footer></>:<>
+    </section><footer><span>FTC ENGINEERING GAME</span><span>{initialDeck.length} QUESTIONS &nbsp; / &nbsp; 7 TIERS</span></footer></>:<>
       <div className="hud"><span>ROUND <b>{`${round-run.start+1}/${run.length}`}</b></span><progress className="round-clock" aria-label="Round time remaining" aria-valuetext={`${seconds} seconds remaining`} value={seconds} max={run.duration}/><span>POLLEN <b>{score} pts</b></span></div>
       <section key={round} className="transmission" aria-label="Current round">
         <p className="kicker"><i/>{question[1]}</p><h2 ref={heading} tabIndex={-1}>{question[2]}</h2>
@@ -240,6 +240,6 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
       <p>{score} pollen · {history.length} accepted answers</p>
       {history.length===0?<p>Your first scored answer will appear here.</p>:<ol className="history">{history.slice().reverse().map((entry,i)=><li key={history.length-i}><small>ROUND {entry.roundNumber??history.length-i}</small><p>{entry.prompt}</p><strong>{entry.answer}</strong><p>{entry.verdict.tier} · {entry.verdict.explanation}</p></li>)}</ol>}
     </dialog>
-    <dialog ref={help} onClose={()=>setHelpOpen(false)} aria-labelledby="help-title"><div className="dialoghead"><h2 id="help-title">How to play</h2><button className="help" onClick={()=>help.current?.close()}>Close</button></div><p>The timer bar empties in the time you choose. The clock pauses in the menu, during help and while judging. When the bar empties, the next question starts automatically. Give an unusual answer that still fits the FTC question. In BIOBUZZ, robots can place yellow POLLEN into a FLOWER from above. Here, your bee delivers it and each game point grows the flower one unit. A few words can earn any tier. Press Enter or select Judge my answer.</p><p>The field guide scores familiar ideas instantly. JEV AI judges new ideas using FTC references.</p><p>Your progress and flight log are saved in this browser. Anonymous answer counts across players help JEV AI estimate how often another team would give the same idea. Read its explanation, then choose Next question. If you see Try again, edit your answer or tell JEV AI how it fits.</p><dl>{tiers.map(([name,desc])=><div key={name}><dt style={{color:rarityColors[name]}}>{name} · {pollenByTier[name]} pollen</dt><dd>{desc}</dd></div>)}</dl><p>Judging references: <a href="https://ftc-resources.firstinspires.org/ftc/game">FIRST competition manual</a> and <a href="https://ftc-events.firstinspires.org/2026/awards">FTC Event Web season awards</a>.</p></dialog>
+    <dialog ref={help} onClose={()=>setHelpOpen(false)} aria-labelledby="help-title"><div className="dialoghead"><h2 id="help-title">How to play</h2><button className="help" onClick={()=>help.current?.close()}>Close</button></div><p>The timer bar empties in the time you choose. The clock pauses in the menu, during help and while judging. When the bar empties, the next question starts automatically. Give an unusual answer that fits the engineering question. A motor type or a specific motor model can both answer “Name a motor.” In BIOBUZZ, robots can place yellow POLLEN into a FLOWER from above. Here, your bee delivers it and each game point grows the flower one unit. A few words can earn any tier. Press Enter or select Judge my answer.</p><p>The field guide scores familiar ideas instantly. JEV AI judges new ideas using FTC references.</p><p>Your progress and flight log are saved in this browser. Anonymous answer counts across players help JEV AI estimate how often another team would give the same idea. Read its explanation, then choose Next question. If you see Try again, edit your answer or tell JEV AI how it fits.</p><dl>{tiers.map(([name,desc])=><div key={name}><dt style={{color:rarityColors[name]}}>{name} · {pollenByTier[name]} pollen</dt><dd>{desc}</dd></div>)}</dl><p>Judging references: <a href="https://ftc-resources.firstinspires.org/ftc/game">FIRST competition manual</a> and <a href="https://ftc-events.firstinspires.org/2026/awards">FTC Event Web season awards</a>.</p></dialog>
   </main>;
 }
