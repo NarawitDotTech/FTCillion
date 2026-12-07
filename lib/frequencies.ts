@@ -1,3 +1,4 @@
+import {frequencyKey} from "./bank/lookup";
 import "server-only";
 import {getCloudflareContext} from "@opennextjs/cloudflare";
 import {createHmac,randomBytes} from "node:crypto";
@@ -20,9 +21,7 @@ async function key(db:Database,question:string,answer:string){
   await db.prepare("INSERT OR IGNORE INTO config (key,value) VALUES ('salt',?)").bind(randomBytes(32).toString("hex")).run();
   const row=await db.prepare("SELECT value FROM config WHERE key='salt'").first<{value:string}>();
   if(!row)throw Error("Missing database salt");
-  let idea=answer.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^(a|an|the) /,"");
-  if(/^(nylon )?(zip|cable) ?ties?$/.test(idea)||/^(nylon )?(zip|cable) ?tie$/.test(idea))idea="cable tie";
-  if(/^(winning (the )?)?inspire( award)?$/.test(idea))idea="inspire award";
+  const idea=frequencyKey(question,answer);
   return createHmac("sha256",row.value).update(question+"\0"+idea).digest("hex");
 }
 export async function sample(question:string,answer:string){

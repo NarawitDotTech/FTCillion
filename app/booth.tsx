@@ -1,7 +1,8 @@
 "use client";
 import {useEffect,useState,type CSSProperties} from "react";
-import type {Question} from "../lib/questions";
+import type {Question} from "../lib/deck";
 import {saveKey} from "../lib/progress";
+import {TeamButtonContent} from "./bee-sprite";
 import Game from "./game";
 
 const idleMs=60_000;
@@ -132,10 +133,10 @@ export default function Booth({initialDeck}:{initialDeck:Question[]}){
       </svg></div></div>
       <h1>ftcilliant</h1>
     </div>}
-    {!sleeping&&(entry==="choose"||entry==="wake-choice")?<main className="booth-choice"><section aria-labelledby="booth-title">
+    {!sleeping&&(entry==="choose"||entry==="wake-choice")?<main className="booth-choice" data-still={still}><section aria-labelledby="booth-title">
         <p className="kicker">ftcilliant</p><h2 id="booth-title">Continue the saved game?</h2>
         <p>Continue the current game or switch teams.</p>
-        <div><button className="primary" autoFocus onClick={()=>setEntry(entry==="wake-choice"?"new":"continue")}>Continue</button><button onClick={switchTeams}>Switch teams</button></div>
+        <div><button className="primary" autoFocus onClick={()=>setEntry(entry==="wake-choice"?"new":"continue")}>Continue</button><button className="team-button" onClick={switchTeams}><TeamButtonContent/></button></div>
         {error&&<p role="alert">{error}</p>}
       </section></main>:null}
   </>;

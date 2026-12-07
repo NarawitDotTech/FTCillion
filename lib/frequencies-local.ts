@@ -1,3 +1,4 @@
+import {frequencyKey} from "./bank/lookup";
 import "server-only";
 import {DatabaseSync} from "node:sqlite";
 import {createHmac,randomBytes} from "node:crypto";
@@ -9,7 +10,7 @@ let database: DatabaseSync;
 let secret: string;
 export function open() {
   if(database)return database;
-  const path=resolve(process.env.FTCILLIANT_DB_PATH || ".data/frequencies.sqlite");
+  const path=resolve(/* turbopackIgnore: true */ process.env.FTCILLIANT_DB_PATH || ".data/frequencies.sqlite");
   mkdirSync(dirname(path),{recursive:true});
   const db=new DatabaseSync(path);
   db.exec(`PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;
@@ -25,9 +26,7 @@ export function open() {
 }
 
 function ideaKey(question:string,answer:string) {
-  let idea=answer.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^(a|an|the) /,"");
-  if(/^(nylon )?(zip|cable) ?ties?$/.test(idea)||/^(nylon )?(zip|cable) ?tie$/.test(idea))idea="cable tie";
-  if(/^(winning (the )?)?inspire( award)?$/.test(idea))idea="inspire award";
+  const idea=frequencyKey(question,answer);
   return createHmac("sha256",secret).update(question+"\0"+idea).digest("hex");
 }
 export function sample(question:string,answer:string) {

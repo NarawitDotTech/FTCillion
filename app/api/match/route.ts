@@ -1,6 +1,6 @@
 import {randomUUID,timingSafeEqual,createHash} from "node:crypto";
 import {advance,change,fresh,start,view} from "../../../lib/match-store";
-import {questions} from "../../../lib/questions";
+import {questionById} from "../../../lib/questions";
 import {judge} from "../../../lib/jev";
 import {sample,recordPlay} from "../../../lib/frequencies";
 import {pollenByTier,type Verdict} from "../../../lib/verdict";
@@ -69,7 +69,7 @@ export async function POST(request:Request){
       return {question:state.deck[state.round],id:state.id,round:state.round};
     });
     if(!reservation)return failure("This round is closed or already has an answer.");
-    const question=questions.find(q=>q[0]===reservation.question)!;
+    const question=questionById.get(reservation.question)!;
     let verdict:Verdict|null=null;
     try{
       const result=await judge(question,answer,undefined,await sample(question[0],answer));

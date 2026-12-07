@@ -1,4 +1,4 @@
-import {questions,type Question} from "./questions";
+import {legacyQuestions,type Question} from "./deck";
 import {validVerdict,type Verdict} from "./verdict";
 
 export const saveKey="ftcilliant.progress.v1";
@@ -7,10 +7,10 @@ export type Entry={roundNumber?:number;prompt:string;answer:string;verdict:Verdi
 export type Team={name:string;number:string};
 export type Progress={
   team?:Team;
-  run?:{start:number;length:number;duration:number;initialScore:number};seconds?:number;untimed?:boolean;deck:string[];round:number;score:number;answer:string;context:string;verdict:Verdict|null;
+  run?:{start:number;length:number;duration:number;initialScore:number};seconds?:number;untimed?:boolean;deck:string[];deckStart?:number;round:number;score:number;answer:string;context:string;verdict:Verdict|null;
   canClarify:boolean;id:string;history:Entry[];paused:boolean
 };
-export function restore(key=saveKey): (Omit<Progress,"deck">&{deck:Question[]})|null {
+export function restore(questions: Question[], key=saveKey): (Omit<Progress,"deck">&{deck:Question[]})|null {
   const raw=localStorage.getItem(key);
   if(!raw)return null;
   const data=JSON.parse(raw) as Progress;
@@ -19,35 +19,36 @@ export function restore(key=saveKey): (Omit<Progress,"deck">&{deck:Question[]})|
     ||typeof data.answer!=="string"||typeof data.context!=="string"||typeof data.id!=="string"
     ||!/^[0-9a-f-]{36}$/i.test(data.id)||!(data.verdict===null||validVerdict(data.verdict))
     ||!Array.isArray(data.history)||!data.history.every(e=>e&&typeof e.prompt==="string"&&typeof e.answer==="string"&&validVerdict(e.verdict)))return null;
-  const deck:Question[]=[];
-  for(const id of data.deck){
-    const q=questions.find(q=>q[0]===id);
-    if(!q)return null;
-    deck.push(q);
-  }
-  return {...data,deck};
+  const deckStart = data.deckStart ?? 0;
+  if (!Number.isSafeInteger(deckStart) || deckStart < 0 || deckStart > data.round) return null;
+  const currentId = data.deck[(data.round - deckStart) % data.deck.length];
+  const legacy = legacyQuestions.find(q => q[0] === currentId);
+  if (legacy) return {...data, deck: [legacy], deckStart: data.round};
+  const deck = data.deck.map(id => questions.find(q => q[0] === id));
+  if (deck.some(q => !q)) return null;
+  return {...data, deck, deckStart};
 }
 
 
 const teamPrefix="ftcilliant.team.";
 export const teamKey=(number:string)=>teamPrefix+number;
-export function savedTeams(){
+export function savedTeams(questions: Question[]){
   const teams:Team[]=[];
   for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
     if(!key?.startsWith(teamPrefix))continue;
     try{
-      const team=restore(key)?.team;
+      const team=restore(questions, key)?.team;
       if(team?.name && team.number===key.slice(teamPrefix.length))teams.push(team);
     }catch{}
   }
   return teams.sort((a,b)=>Number(a.number)-Number(b.number));
 }
 
-export function openTeam(number:string){
+export function openTeam(number:string, questions: Question[]){
   const key=teamKey(number);
   const raw=localStorage.getItem(key);
-  if(!raw || restore(key)?.team?.number!==number)return false;
+  if(!raw || restore(questions, key)?.team?.number!==number)return false;
   localStorage.setItem(saveKey,raw);
   return true;
 }

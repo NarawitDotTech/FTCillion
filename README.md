@@ -4,7 +4,7 @@ An open-ended FTC question game. Choose **Start dive** to launch your robot bee 
 
 Choose 1–99 questions and 5–180 seconds per answer before a dive (defaults: 7 questions, 30 seconds). The bar shows the remaining answer time. Finishing a dive returns you to setup with your pollen gain. Your flower and history carry over. Menu, help and judging pause the clock. When time expires, the game advances automatically without awarding pollen for that round. The camera follows the bee and blossom above the meadow through six colorful height levels as your pollen accumulates. The height meter shows the pollen needed for the next level. Crossing it opens new blossoms and brings colorful companion bees in from the sides.
 
-JEV AI also assesses what distinguishes each idea. For relevant answers, an occasional idea can earn at least Rare, an overlooked practical detail at least Deep Cut, and a specialized insight at least Robotics Geeks.
+The server checks a question-specific field guide first. Its 59 open-ended prompts include 318 pre-rated ideas with accepted phrasings. A matching idea receives its stored tier and explanation. Unmatched answers and clarifications go to JEV AI, which also assesses what distinguishes each idea. For relevant answers, an occasional idea can earn at least Rare, an overlooked practical detail at least Deep Cut, and a specialized insight at least Robotics Geeks.
 
 ## Run locally
 
@@ -20,13 +20,13 @@ The server-only adapter in `lib/jev.ts` posts to `/systemone` using the Portix m
 
 Use Resume dive on the same browser and origin to continue. Local storage keeps the deck, draft, current verdict, pollen and flight log. Clearing site data removes that device’s progress.
 
-The Node server records accepted submissions in SQLite at `.data/frequencies.sqlite`. For hosting, set `FTCILLIANT_DB_PATH` to a file on a persistent writable volume shared by the serving process across restarts. Separate databases collect separate samples. The database stores question IDs, keyed hashes of normalized answers, server-selected verdicts, and random submission IDs for retry deduplication. Raw answers and clarifications are sent to JEV AI for judging. Case, punctuation, and supported aliases are normalized for counting. After 20 prior accepted submissions to the same question, JEV AI receives the matching and total counts as evidence alongside the manual. Counts represent plays, not unique people.
+The Node server records accepted submissions in SQLite at `.data/frequencies.sqlite`. For hosting, set `FTCILLIANT_DB_PATH` to a file on a persistent writable volume shared by the serving process across restarts. Separate databases collect separate samples. The database stores question IDs, keyed hashes of normalized answers, server-selected verdicts, and random submission IDs for retry deduplication. Only answers requiring live judging are sent to JEV AI. Case, punctuation, and supported aliases are normalized for counting. After 20 prior accepted submissions to the same question, JEV AI receives the matching and total counts as evidence alongside the manual. Counts represent plays, not unique people.
 
 ## FTC knowledge
 
-The server searches a local text index of all 16 sections of FIRST’s BIOBUZZ Competition Manual, including construction rules, part-number tables, scoring elements, awards, and the glossary. Each request sends up to five matching passages to JEV AI alongside the prompt, answer, optional clarification, and a short FTC overview. Players can still give plausible answers outside the manual. The index includes HTML text and available image descriptions; diagram-only details may be absent.
+The server searches a local text index of all 16 sections of FIRST’s BIOBUZZ Competition Manual, including construction rules, part-number tables, scoring elements, awards, and the glossary. Each live judging request sends up to five matching passages to JEV AI alongside the prompt, answer, optional clarification, and a short FTC overview. Players can still give plausible answers outside the manual. The index includes HTML text and available image descriptions; diagram-only details may be absent.
 
-The bundled edition is TU12. To refresh from FIRST, run `python3 scripts/import-manual.py`, rebuild, and restart the server. Normal play uses the bundled index offline and calls JEV AI for judgments. [Official season materials](https://ftc-resources.firstinspires.org/ftc/game)
+The bundled edition is TU12. To refresh from FIRST, run `python3 scripts/import-manual.py`, rebuild, and restart the server. The server searches the bundled index locally for live judgments. [Official season materials](https://ftc-resources.firstinspires.org/ftc/game)
 
 The judge also searches award names and example event codes imported from the official [BIOBUZZ season awards database](https://ftc-events.firstinspires.org/2026/awards). Refresh the bundled public results with `python3 scripts/import-event-awards.py`, rebuild and restart. JEV AI receives matching listings as terminology evidence. Community answer counts supply the evidence about answer frequency.
 
@@ -34,16 +34,15 @@ After scoring, open the menu and select **Share flower card**. Pick the rarest a
 
 ## Add questions
 
-Append a unique stable ID, category and plain-language prompt to `questions` in `lib/questions.ts`. Add a matching retry hint in `lib/jev.ts`. The server validates submissions against the same bank. Each game shuffles all questions, then reshuffles when the deck runs out.
+Add a prompt to the relevant file in `lib/bank/`. Give it a unique stable ID, category, open-ended prompt, and retry hint. Each row in its answer list supplies a rarity tier, one sentence explaining the rating, and the phrasings that identify that idea. Keep an ID tied to its original meaning so saved games and anonymous frequencies stay consistent. The server validates submissions against the same bank. Each game shuffles all questions, then reshuffles when the deck runs out.
 
 ## Booth mode
 
-After 60 seconds without input, the game pauses at the menu and shows a centered ftcilliant wordmark. Move the mouse 25 pixels, tap a touch screen, or press Enter to wake it. Waking the screensaver or refreshing the page (including F5) offers Continue or Switch teams. Continue returns to the menu after wake and resumes an unfinished round after refresh. Switch teams keeps team saves available in Returning team. Anonymous community counts stay on the server.
-# FTCillion
+After 60 seconds without input, the game pauses at the menu and shows a centered ftcilliant wordmark. Move the mouse 25 pixels, tap a touch screen, or press Enter to wake it. Waking the screensaver or refreshing the page (including F5) offers Continue or New team. Continue returns to the menu after wake and resumes an unfinished round after refresh. New team keeps team saves available in Returning team. Anonymous community counts stay on the server.
 
 ## Cloudflare Workers
 
-Create a D1 database named `ftcilliant`, bind it as `FTCILLIANT_DB` to the Worker, and run the SQL in `migrations/0001_init.sql` against it before judging. Add the D1 binding and its database ID to `wrangler.jsonc` for Wrangler deployments, or configure the binding in the Cloudflare dashboard. Set `JEV_AI_BASE_URL`, `JEV_AI_MODEL`, and the secret `JEV_AI_API_KEY` in the Worker settings. Run `npm run deploy:cloudflare` after configuring the account and binding. For the Cloudflare build command use `npx opennextjs-cloudflare build`, and deploy command `npx opennextjs-cloudflare deploy`. The local SQLite database remains available for regular Next.js development.
+The booth Worker `ftcillion` binds the existing D1 database `ftc` as `FTCILLIANT_DB` in `wrangler.jsonc` and preserves dashboard variables on deployment. For a separate installation, use your own Worker name and D1 database ID, then apply both SQL migrations. Set `JEV_AI_BASE_URL`, `JEV_AI_MODEL`, and the secret `JEV_AI_API_KEY` in the Worker settings. Run `npm run deploy:cloudflare` after configuring the account and binding. For the Cloudflare build command use `npx opennextjs-cloudflare build`, and deploy command `npx opennextjs-cloudflare deploy`. The local SQLite database remains available for regular Next.js development.
 
 ### Asset credits
 
@@ -53,4 +52,4 @@ Create a D1 database named `ftcilliant`, bind it as `FTCILLIANT_DB` to the Worke
 
 Set a private `FTCILLIANT_ADMIN_PIN` in the server environment, or as a Worker secret on Cloudflare. On Cloudflare, apply `migrations/0002_booth_match.sql` to the D1 database. Local Next.js creates the table automatically.
 
-Open `/multiplayer` on two computers connected to the same server. Register one team at Red and one at Blue. Both answer seven shared questions with 30 seconds per question. The match score comes from judged answers. Open `/admin` to see registered multiplayer teams and station status, force end the match, release a station, or open another match. Opening a new match keeps the team roster.
+Open `/multiplayer` on two computers connected to the same server. Register one team at Red and one at Blue. Both answer seven shared questions with 30 seconds per question. Both stations show the red and blue pixel bees advancing along the same pollen scale as answers score. Pause animation or enable reduced motion for a static view of the standings. Open `/admin` to see registered multiplayer teams and station status, force end the match, release a station, or open another match. Opening a new match keeps the team roster.

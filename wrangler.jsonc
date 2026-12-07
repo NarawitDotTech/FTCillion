@@ -1,9 +1,13 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "ftcilliant",
+  "name": "ftcillion",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  "d1_databases": [
+    {"binding": "FTCILLIANT_DB", "database_name": "ftc", "database_id": "60b01acd-0ac5-4c42-a7c7-2bb67a4287dd"}
+  ],
   "assets": {"directory": ".open-next/assets", "binding": "ASSETS"},
   "observability": {"enabled": true}
 }

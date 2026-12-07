@@ -1,0 +1,225 @@
+import type {Prompt} from "./types";
+
+export const hardware: Prompt[] = [
+  {
+    id: "hw-onboard", category: "Robot design", prompt: "Name something that could be part of a robot.",
+    hint: "Picture a tiny piece, a big assembly, or something a team repurposed.",
+    answers: [
+      ["Common", "A wheel is easy to point out on the robots most teams see.", "wheel", "wheels", "drive wheel"],
+      ["Common", "A motor is one of the first parts builders reach for when they want movement.", "motor", "dc motor", "electric motor"],
+      ["Rare", "A pulley is a sensible pick that gets less attention than the lift it helps move.", "pulley", "lift pulley"],
+      ["Deep Cut", "Soft medical tubing can sleeve a roller so it gives a little when it grips a game piece.", "medical tube", "medical tubing", "medical grade tubing", "surgical tubing", "surgical tube"],
+      ["Schooler", "A lift counterweight puts gravity to work helping the motor raise the other side.", "lift counterweight", "counterweight for the lift", "counterweight on the lift"],
+      ["Robotics Geeks", "A sprag clutch lets a shaft turn freely one way and locks the other way, an unusual part to name first.", "sprag clutch", "one way sprag clutch"],
+    ],
+  },
+  {
+    id: "hw-small-enough", category: "Pit repairs", prompt: "Name something from the pit that fits in your pocket.",
+    hint: "Think of what you could carry over to a teammate in one trip.",
+    answers: [
+      ["Common", "A hex key fits in a pocket and handles many screws teams adjust in the pit.", "hex key", "allen key", "allen wrench", "hex wrench"],
+      ["Uncommon", "A marker is easy to carry around for labels and quick sketches.", "marker", "permanent marker", "sharpie"],
+      ["Rare", "A shaft collar is a small spare that can stop an axle sliding out of position.", "shaft collar", "axle collar"],
+      ["Deep Cut", "A tiny inspection mirror shows a fastener hidden behind a plate.", "inspection mirror", "dentist mirror", "dental mirror"],
+      ["Robotics Geeks", "A thread pitch gauge lets a builder identify the spacing of an unfamiliar screw by feel.", "thread pitch gauge", "thread gauge", "screw pitch gauge"],
+    ],
+  },
+  {
+    id: "hw-measurable", category: "Robot design", prompt: "Name something a builder could measure.",
+    hint: "A measurement could describe size, motion, time, or how something feels.",
+    answers: [
+      ["Common", "Robot height is an obvious measurement when a build starts taking shape.", "height", "robot height", "height of the robot"],
+      ["Uncommon", "Wheel diameter is a natural measurement when choosing or replacing wheels.", "wheel diameter", "diameter of a wheel"],
+      ["Rare", "Lift travel tells builders how far the mechanism actually reaches.", "lift travel", "lift range", "how far the lift extends"],
+      ["Schooler", "Measuring frame sag under load reveals a change that disappears when the robot is empty.", "frame sag under load", "loaded frame sag", "how far the frame sags under load"],
+      ["Robotics Geeks", "Measuring drivetrain backlash finds the small interval where a motor reverses before the wheels follow.", "drivetrain backlash", "gear backlash", "backlash"],
+    ],
+  },
+  {
+    id: "hw-first-model", category: "Prototyping", prompt: "Name something you could make a first model out of.",
+    hint: "Think of anything you could shape, stack, cut, or take apart again.",
+    answers: [
+      ["Common", "Cardboard is an easy starting point for quickly trying out a shape.", "cardboard", "cardboard box", "corrugated cardboard"],
+      ["Uncommon", "Building bricks make it easy to change a model several times in a meeting.", "lego", "lego bricks", "building bricks"],
+      ["Rare", "Foam board stays flat enough to try a panel shape before cutting the real one.", "foam board", "foamcore", "foam core"],
+      ["Deep Cut", "A cereal box folds into a surprisingly useful thin pattern for a bent bracket.", "cereal box", "cereal box cardboard"],
+      ["Schooler", "A paper fastener turns two cardboard strips into a working joint for checking arm movement.", "cardboard and paper fasteners", "cardboard with brad pivots", "cardboard strips with paper fastener hinges"],
+    ],
+  },
+  {
+    id: "hw-protect", category: "Robot design", prompt: "Name something on a robot worth protecting.",
+    hint: "Picture what you would miss if it got bumped, snagged, or scratched.",
+    answers: [
+      ["Common", "Teams rely on the battery throughout a match and often think of protecting it first.", "battery", "robot battery", "battery pack"],
+      ["Common", "Loose wires can snag, making wiring an obvious thing to protect.", "wires", "wiring", "cables"],
+      ["Uncommon", "A camera lens needs a clear view even when the robot gets bumped.", "camera lens", "camera", "webcam"],
+      ["Deep Cut", "An encoder plug is small enough to overlook yet losing its connection can spoil position tracking.", "encoder plug", "encoder connector", "encoder cable connector"],
+      ["Schooler", "Protecting the reference stop preserves the physical location the robot calls zero.", "homing stop", "zeroing stop", "the stop that sets zero"],
+    ],
+  },
+  {
+    id: "hw-test-surface", category: "Testing", prompt: "Name a surface where you could test a robot.",
+    hint: "Picture a place a team might use for a quick experiment.",
+    answers: [
+      ["Common", "Field tiles are the natural first choice for a driving test.", "field tiles", "foam field tiles", "practice field", "field tile"],
+      ["Uncommon", "A classroom floor is readily available for a short rolling test.", "classroom floor", "classroom tile"],
+      ["Rare", "A sheet of plywood offers a repeatable hard surface for a bench experiment.", "plywood", "sheet of plywood"],
+      ["Deep Cut", "The seam between two tiles can expose a low bracket that rolls fine on a smooth floor.", "tile seam", "field tile seam", "seam between tiles"],
+      ["Schooler", "A mirror under the robot lets a builder see a hidden mechanism move during a test.", "mirror to watch the underside", "mirror under the robot to see underneath", "mirror to see the underside"],
+    ],
+  },
+  {
+    id: "hw-repurpose", category: "Prototyping", prompt: "Name an everyday object you could give a second job in the workshop.",
+    hint: "Think of something from home, school, or the recycling bin.",
+    answers: [
+      ["Common", "A cardboard box is an obvious workshop stand-in for a bin or a rough model.", "cardboard box", "box", "cardboard boxes"],
+      ["Uncommon", "A jar gives loose screws a reusable home.", "jar", "glass jar", "jam jar"],
+      ["Rare", "A toothbrush reaches dust in small corners of a disconnected assembly.", "toothbrush", "old toothbrush"],
+      ["Deep Cut", "A muffin tin keeps several groups of fasteners apart during a teardown.", "muffin tin", "muffin pan", "cupcake tin"],
+      ["Schooler", "A drinking straw used as a wire guide leaves a clear route for the next cable through a crowded frame.", "straw as a wire guide", "drinking straw wire guide", "straw to route wires"],
+    ],
+  },
+  {
+    id: "hw-sounds", category: "Pit repairs", prompt: "Name a sound you might hear while fixing a robot.",
+    hint: "Imagine listening at the workbench with your eyes closed.",
+    answers: [
+      ["Common", "A power drill is one of the most recognizable sounds around a workbench.", "drill", "drilling", "a drill spinning"],
+      ["Uncommon", "A ratchet clicks repeatedly when a builder has little room to turn it.", "ratchet clicking", "clicking ratchet", "ratchet"],
+      ["Rare", "A dropped washer can ring against a hard floor and then roll under the table.", "washer hitting the floor", "washer dropping", "dropped washer"],
+      ["Deep Cut", "A zip tie makes a short run of clicks as its teeth pass through the head.", "zip tie ratcheting", "zip tie clicks", "zip tie clicking"],
+      ["Schooler", "A click once each wheel turn links the sound to a rotating part and gives the builder somewhere to look.", "click once per wheel turn", "click every wheel rotation", "click once per revolution"],
+    ],
+  },
+  {
+    id: "hw-open-it", category: "Pit repairs", prompt: "Name something you might open during a build.",
+    hint: "You can open something physical or something on a screen.",
+    answers: [
+      ["Common", "A toolbox is one of the first things a team opens at the bench.", "toolbox", "tool box"],
+      ["Uncommon", "Builders open a CAD file to look up a dimension or check the assembly.", "cad file", "cad model", "cad"],
+      ["Rare", "Opening the bill of materials can identify the part a build is missing.", "bill of materials", "bom", "parts list"],
+      ["Deep Cut", "A gearbox cover can reveal which gear is rubbing after an assembly change.", "gearbox cover", "gearbox housing"],
+      ["Schooler", "Opening the previous CAD revision gives the team a reference for finding what changed.", "previous cad revision", "old cad version for comparison", "previous version of the cad model"],
+    ],
+  },
+  {
+    id: "hw-grip", category: "Robot design", prompt: "Name something that helps a robot get a grip.",
+    hint: "The robot might need to hold an object or keep its footing.",
+    answers: [
+      ["Common", "A rubber tire is an obvious way to help a robot hold the floor.", "rubber tire", "rubber tyre", "rubber tires", "rubber wheels"],
+      ["Uncommon", "Rubber bands can add a grippy surface to an intake or claw.", "rubber band", "rubber bands", "elastic band"],
+      ["Rare", "Foam fingers deform around a piece and give a gripper more contact.", "foam fingers", "foam pads", "foam gripper pads"],
+      ["Deep Cut", "Drawer liner can turn a smooth jaw into a grippy one with a small scrap of material.", "drawer liner", "shelf liner", "non slip shelf liner"],
+      ["Schooler", "A floating jaw can settle against a tilted object and share the squeezing force across it.", "floating jaw", "self aligning gripper jaw", "self aligning jaw"],
+    ],
+  },
+  {
+    id: "hw-take-off", category: "Robot design", prompt: "Name something you could take off a robot.",
+    hint: "Imagine taking something off to fix, change, clean, or reuse it.",
+    answers: [
+      ["Common", "A wheel is easy to imagine removing for a swap.", "wheel", "wheels", "drive wheel"],
+      ["Uncommon", "Teams often remove a side panel to get a better view inside.", "side panel", "cover panel", "side cover"],
+      ["Rare", "A camera mount can come off when a team wants to try a different viewing angle.", "camera mount", "camera bracket"],
+      ["Deep Cut", "A shim can come out when a builder needs to change a small gap on an axle.", "shim", "axle shim", "shim washer"],
+      ["Schooler", "Removing a temporary alignment pin lets the mechanism move after the parts have been lined up.", "temporary alignment pin", "assembly alignment pin", "alignment pin used during assembly"],
+    ],
+  },
+  {
+    id: "hw-sort", category: "Pit repairs", prompt: "Name something a team might sort.",
+    hint: "Think of a pile, a box, a shelf, or even a list.",
+    answers: [
+      ["Common", "Teams commonly sort screws so the right length is easy to grab.", "screws", "bolts", "fasteners"],
+      ["Uncommon", "A sorted pile of cables makes the right connector easier to find.", "cables", "wires", "extension leads"],
+      ["Rare", "Teams can sort practice videos so they can revisit a particular test.", "practice videos", "test footage", "practice footage"],
+      ["Deep Cut", "Keeping used drill bits sorted by sharpness avoids starting a precision hole with a worn bit.", "drill bits by sharpness", "dull and sharp drill bits"],
+      ["Schooler", "Sorting failed prints by how they broke can show whether several failures share one cause.", "failed prints by failure mode", "broken prints by how they failed", "failed prints by how they broke"],
+    ],
+  },
+  {
+    id: "hw-bends", category: "Robot design", prompt: "Name something on a robot that can bend.",
+    hint: "It could bend on purpose or when something goes wrong.",
+    answers: [
+      ["Common", "A wire bends around the frame and is a likely first answer.", "wire", "wires", "cable", "cables"],
+      ["Uncommon", "An intake belt bends around its pulleys every time it runs.", "belt", "timing belt", "intake belt"],
+      ["Rare", "A thin side plate may bend when the robot takes a hit.", "side plate", "side panel", "chassis plate"],
+      ["Deep Cut", "A whisker switch has a flexible arm that bends when a nearby part touches it.", "whisker switch", "switch whisker", "whisker sensor"],
+      ["Robotics Geeks", "A flexure hinge makes a joint by letting a small section of the part itself bend.", "flexure hinge", "living hinge", "flexure joint"],
+    ],
+  },
+  {
+    id: "hw-mark", category: "Pit repairs", prompt: "Name something you'd mark on a robot.",
+    hint: "Think of a mark that could help someone build, drive, or fix it.",
+    answers: [
+      ["Common", "A team number is a visible mark that players see throughout an event.", "team number", "our team number", "team numbers"],
+      ["Uncommon", "Marking motor ports helps a builder reconnect the right cable.", "motor ports", "motor port numbers", "motor port"],
+      ["Rare", "A centerline gives builders a quick reference for lining up a new part.", "centerline", "centre line", "center line"],
+      ["Deep Cut", "A belt travel arrow preserves its original running direction during a teardown.", "belt direction", "belt travel direction", "belt direction arrow"],
+      ["Schooler", "A witness line across a shaft and collar breaks alignment when the collar slips.", "witness mark across shaft and collar", "line across the shaft and collar", "shaft collar slip mark"],
+    ],
+  },
+  {
+    id: "hw-lift-it", category: "Robot design", prompt: "Name a way a robot could lift something.",
+    hint: "Picture the object starting low and ending a little higher.",
+    answers: [
+      ["Common", "A robot arm is one of the first mechanisms teams picture lifting a game piece.", "arm", "robot arm", "lifting arm"],
+      ["Uncommon", "A winch reels in a line to raise an object or a carriage.", "winch", "cable winch", "string winch"],
+      ["Rare", "A screw jack turns rotation into a steady upward push.", "screw jack", "lead screw", "leadscrew"],
+      ["Deep Cut", "A shaped cam can push a follower upward without needing a whole lift tower.", "cam", "rotating cam", "cam and follower"],
+      ["Robotics Geeks", "A four-bar parallelogram can lift a platform while preserving its angle.", "parallelogram lift to keep a tray level", "four bar to keep a tray level", "level tray with a parallelogram linkage"],
+    ],
+  },
+  {
+    id: "hw-wear", category: "Pit repairs", prompt: "Name a clue that a robot needs some attention.",
+    hint: "You might spot, hear, smell, or feel the clue.",
+    answers: [
+      ["Common", "A loose wheel is one of the most visible reasons to bring a robot to the pit.", "loose wheel", "wobbly wheel", "wheel wobble"],
+      ["Uncommon", "A grinding noise gives a team a reason to stop and look for rubbing or damage.", "grinding", "grinding sound", "grinding noise"],
+      ["Rare", "A frayed lift string is an easy-to-miss sign that the line needs attention.", "frayed string", "fraying lift string", "frayed lift cord"],
+      ["Deep Cut", "Black dust beneath a belt can be the first visible clue that its edge is rubbing.", "belt dust", "black dust under the belt", "rubber dust beside the belt"],
+      ["Schooler", "A fresh shiny stripe on an otherwise dull part records contact that may only happen while the robot moves.", "shiny rub mark", "polished stripe where parts touch", "fresh rub mark"],
+    ],
+  },
+  {
+    id: "hw-pack", category: "Pit repairs", prompt: "Name a way something could travel to a tournament.",
+    hint: "Picture the trip from the workshop to the pit, including the little things that are easy to lose.",
+    answers: [
+      ["Common", "A box is a first choice for moving a pile of parts together.", "box", "cardboard box", "boxes"],
+      ["Uncommon", "A rolling toolbox carries tools and doubles as a drawer in the pit.", "rolling toolbox", "wheeled toolbox", "rolling tool chest"],
+      ["Rare", "An egg carton keeps loose small parts in separate pockets for the journey.", "egg carton", "egg box", "egg cartons"],
+      ["Deep Cut", "Slipping spacers onto a spare axle keeps the whole row together in transit.", "spacers on an axle", "spacers on a spare axle", "thread spacers onto a shaft"],
+      ["Schooler", "A foam cutout protects its tool and leaves a visible gap when someone forgets to pack it.", "shadow foam", "foam shadow board", "tool shaped foam cutouts"],
+    ],
+  },
+  {
+    id: "hw-nature", category: "Robot design", prompt: "Name something in nature a robot builder could copy.",
+    hint: "Think of the shape, texture, or movement of any living thing.",
+    answers: [
+      ["Common", "A human hand is an obvious starting point for imagining a robot gripper.", "hand", "human hand", "fingers"],
+      ["Uncommon", "A bird's wing gives builders a familiar example of a structure that folds away.", "bird wing", "bird wings", "bird's wing"],
+      ["Rare", "A honeycomb offers a recognizable pattern for supporting a panel with little material.", "honeycomb", "honeycomb structure"],
+      ["Deep Cut", "A pine cone's overlapping scales suggest a cover that can open in sections.", "pine cone", "pinecone", "pine cone scales"],
+      ["Schooler", "A fish fin that curls around an object suggests a gripper that conforms using the object's own pressure.", "fish fin gripper", "fish fin that wraps around an object", "fin ray gripper"],
+    ],
+  },
+  {
+    id: "hw-invisible", category: "Robot design", prompt: "Name something you can't see just by looking at the outside of a robot.",
+    hint: "Think about what is hidden, stored, or happening inside.",
+    answers: [
+      ["Common", "A robot's code is hidden from someone looking at its chassis.", "code", "program", "robot code", "software"],
+      ["Uncommon", "Battery charge is hard to judge by looking at the battery case.", "battery charge", "charge level", "remaining battery charge"],
+      ["Rare", "The gear ratio inside a closed gearbox takes a label, drawing, or test to discover.", "internal gear ratio", "gearbox ratio", "gear ratio"],
+      ["Deep Cut", "A cable with a broken conductor may look intact through its insulation.", "broken wire inside insulation", "hidden wire break", "broken conductor"],
+      ["Schooler", "A bearing can be squeezed sideways by the assembly even though the wheel looks perfectly straight.", "side load on a bearing", "bearing side load", "sideways load on a bearing"],
+    ],
+  },
+  {
+    id: "hw-keep", category: "Prototyping", prompt: "Name something you'd keep after taking an old robot apart.",
+    hint: "Something can be worth keeping for building, learning, or remembering.",
+    answers: [
+      ["Common", "Motors are valuable reusable parts that many teams carry into their next build.", "motor", "motors", "drive motors"],
+      ["Uncommon", "A pile of reusable brackets can save time at the next build meeting.", "brackets", "mounting brackets", "bracket"],
+      ["Rare", "An old number plate makes a keepsake that also records the robot's team identity.", "number plate", "team number plate", "number panel"],
+      ["Deep Cut", "A drilling template preserves the hole pattern that made a tricky part fit.", "drill template", "drilling template", "hole template"],
+      ["1 in ftcliion", "Keeping a failed part as a mating puzzle for rookies turns the original break into a hands-on lesson in how the load traveled.", "broken part as a fracture puzzle for rookies", "matching broken halves to teach the load path", "fracture puzzle to teach load paths"],
+    ],
+  },
+];

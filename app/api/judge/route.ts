@@ -1,11 +1,11 @@
-import {questions} from "../../../lib/questions";
+import {questionById} from "../../../lib/questions";
 import {randomUUID} from "node:crypto";
 import {sample,acceptedPlay,recordPlay} from "../../../lib/frequencies";
 import {judge} from "../../../lib/jev";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
-  const question = questions.find(([id]) => id === body?.questionId);
+  const question = questionById.get(body?.questionId);
   if (!question || typeof body?.answer !== "string" || !body.answer.trim() || body.answer.length > 600) {
     return Response.json({error:"Enter a valid question ID and an answer of up to 600 characters."}, {status:400});
   }

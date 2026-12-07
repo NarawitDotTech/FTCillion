@@ -7,7 +7,7 @@ export const tiers = [
   ["Robotics Geeks", "A specialized robotics insight that few teams would think to apply to this particular question."],
   ["1 in ftcliion", "An exceptionally original answer that fits the question and makes sense once explained."],
 ] as const;
-export type Verdict = {tier: typeof tiers[number][0] | "Try again"; explanation: string};
+export type Verdict = {source?: "bank"; tier: typeof tiers[number][0] | "Try again"; explanation: string};
 export function validVerdict(value: unknown): value is Verdict {
   if (!value || typeof value !== "object") return false;
   const {tier, explanation} = value as Partial<Verdict>;

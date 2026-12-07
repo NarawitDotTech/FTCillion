@@ -1,17 +1,19 @@
 "use client";
 import {useEffect, useRef, useState, useCallback, type CSSProperties} from "react";
-import {shuffle, type Question} from "../lib/questions";
+import {shuffle, type Question} from "../lib/deck";
 import {tiers, pollenByTier, pollinationMs, validVerdict, type Verdict} from "../lib/verdict";
 
 import {restore,saveKey,roundSeconds,savedTeams,openTeam,teamKey,type Team,type Entry,type Progress} from "../lib/progress";
 import {rarityColors,gardenAt} from "../lib/garden";
 import {ShareCard} from "./share-card";
 import {usePollenSound} from "./use-pollen-sound";
+import {BeeSprite,TeamButtonContent} from "./bee-sprite";
 import {Hive} from "./hive";
 
 export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: {initialDeck:Question[];sleeping:boolean;resumeOnLoad:boolean;reloadProfile:()=>void}) {
   const sound=usePollenSound();
   const [deck,setDeck] = useState(initialDeck);
+  const [deckStart,setDeckStart] = useState(0);
   const [menu,setMenu] = useState(true);
   const [started,setStarted] = useState(false);
   const [score,setScore] = useState(0);
@@ -56,8 +58,8 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
   const log=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     try {
-      const saved=restore();
-      setProfiles(savedTeams());
+      const saved=restore(initialDeck);
+      setProfiles(savedTeams(initialDeck));
       if(saved){
         setTeam(saved.team);
         setTeamName(saved.team?.name??"");setTeamNumber(saved.team?.number??"");
@@ -67,7 +69,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
         if(resumeOnLoad && saved.round-session.start<session.length)setMenu(false);
         setRun(session);setCountInput(String(session.length));setTimeInput(String(session.duration));
         setSeconds(!saved.untimed && Number.isInteger(saved.seconds)?Math.min(session.duration,Math.max(0,saved.seconds!)):session.duration);
-        setDeck(saved.deck);setRound(saved.round);setScore(saved.score);setAnswer(saved.answer);
+        setDeck(saved.deck);setDeckStart(saved.deckStart);setRound(saved.round);setScore(saved.score);setAnswer(saved.answer);
         setVerdict(saved.verdict);setContext(saved.context);setCanClarify(saved.canClarify);
         setHistory(saved.history);setPaused(saved.paused);setStarted(true);setSubmissionId(saved.id);
       }else setSubmissionId(crypto.randomUUID());
@@ -76,7 +78,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
   },[resumeOnLoad]);
   useEffect(()=>{
     if(!ready||!started)return;
-    const snapshot:Progress={team,run,deck:deck.map(q=>q[0]),round,score,answer,context,verdict,seconds,canClarify,id:submissionId,history,paused};
+    const snapshot:Progress={team,run,deckStart,deck:deck.map(q=>q[0]),round,score,answer,context,verdict,seconds,canClarify,id:submissionId,history,paused};
     try{
       const raw=JSON.stringify(snapshot);
       localStorage.setItem(saveKey,raw);
@@ -84,10 +86,10 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
       setSaveError(false);
     }
     catch{setSaveError(true);}
-  },[ready,started,deck,round,score,answer,context,verdict,canClarify,submissionId,history,paused,seconds,run,team]);
+  },[ready,started,deck,deckStart,round,score,answer,context,verdict,canClarify,submissionId,history,paused,seconds,run,team]);
   const help = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const question = deck[round % deck.length];
+  const question = deck[(round-deckStart) % deck.length];
   const scored = Boolean(verdict && verdict.tier !== "Try again");
   useEffect(()=>{
     if(!menu)heading.current?.focus();
@@ -120,7 +122,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
 
   function switchTeam(number:string){
     try{
-      if(openTeam(number)){reloadProfile();return true;}
+      if(openTeam(number,initialDeck)){reloadProfile();return true;}
     }catch{}
     setProfileError("Could not open that team's save.");
     return false;
@@ -141,7 +143,7 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
     }
     setTeam({name,number});
     const index=started && !finished && scored?round+1:round;
-    if(index!==round && index%deck.length===0)setDeck(shuffle(question[0]));
+    if(deck.length === 1 || index-deckStart >= deck.length){setDeck(shuffle(initialDeck,question[0]));setDeckStart(index);}
     setRound(index);setRun({start:index,length,duration,initialScore:score});setSeconds(duration);
     setSubmissionId(crypto.randomUUID());setAnswer("");setContext("");setVerdict(null);setFailed(false);setCanClarify(false);
     setConfiguring(false);start();
@@ -168,10 +170,10 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
     finally {locked.current=false;setPending(false);}
   }
   const next=useCallback(()=>{
-    if ((round+1)%deck.length===0) setDeck(shuffle(question[0]));
+    if (round+1-deckStart >= deck.length){setDeck(shuffle(initialDeck,question[0]));setDeckStart(round+1);}
     if(round-run.start+1>=run.length)setMenu(true);
     setSeconds(run.duration);setSubmissionId(crypto.randomUUID());setRound(round+1);setContext("");setCanClarify(false);setAnswer("");setVerdict(null);setFailed(false);
-  },[round,deck,run]);
+  },[round,deck,deckStart,run,initialDeck,question]);
   useEffect(()=>{
     if(ready && !sleeping && !menu && !helpOpen && expired && !pending && !locked.current)next();
   },[ready,sleeping,menu,helpOpen,expired,pending,next]);
@@ -199,32 +201,32 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
         <label>Team number<input name="teamNumber" inputMode="numeric" pattern="[0-9]{1,8}" maxLength={8} required value={teamNumber} onChange={e=>setTeamNumber(e.target.value)}/></label></div>}
         <div><label>Questions<input type="number" min="1" max="99" required value={countInput} onChange={e=>setCountInput(e.target.value)}/></label>
         <label>Seconds per answer<input type="number" min="5" max="180" required value={timeInput} onChange={e=>setTimeInput(e.target.value)}/></label></div>
-        <button ref={launch} className="primary start" disabled={!ready} type="submit">Start dive</button>
+        <button ref={launch} className="primary start" disabled={!ready} type="submit"><BeeSprite/> Start dive</button>
         {started&&!finished&&<button type="button" onClick={()=>setConfiguring(false)}>Cancel</button>}
-      </form>:<><button ref={launch} className="primary start" disabled={!ready} onClick={start}>Resume dive</button>
+      </form>:<><button ref={launch} className="primary start" disabled={!ready} onClick={start}><BeeSprite/> Resume dive</button>
       <button className="logbutton" onClick={()=>setConfiguring(true)}>Set up new dive</button></>}
-      {team&&<button className="logbutton" onClick={()=>{
+      {team&&<button className="team-button" onClick={()=>{
         try{localStorage.removeItem(saveKey);reloadProfile();}
         catch{setProfileError("Could not switch teams. Check this browser’s storage settings.");}
-      }}>Switch teams</button>}
+      }}><TeamButtonContent/></button>}
       {!team&&profiles.length>0&&<div className="team-picker"><label>Returning team<select value={selectedTeam} onChange={e=>setSelectedTeam(e.target.value)}>
         <option value="">Choose your team</option>{profiles.map(profile=><option key={profile.number} value={profile.number}>{profile.number} · {profile.name}</option>)}
       </select></label><button disabled={!selectedTeam} onClick={()=>switchTeam(selectedTeam)}>Open saved dive</button></div>}
       {profileError&&<p className="run-summary" role="alert">{profileError}</p>}
       {history.length>0&&<ShareCard score={score} history={history} runStart={run.start}/>}
       {started&&<button className="logbutton" onClick={()=>log.current?.showModal()}>Flight log · {score} pollen</button>}
-    </section><footer><span>FTC QUESTION GAME</span><span>{deck.length} QUESTIONS &nbsp; / &nbsp; 7 TIERS</span></footer></>:<>
+    </section><footer><span>FTC QUESTION GAME</span><span>{initialDeck.length} QUESTIONS &nbsp; / &nbsp; 7 TIERS</span></footer></>:<>
       <div className="hud"><span>ROUND <b>{`${round-run.start+1}/${run.length}`}</b></span><progress className="round-clock" aria-label="Round time remaining" aria-valuetext={`${seconds} seconds remaining`} value={seconds} max={run.duration}/><span>POLLEN <b>{score} pts</b></span></div>
-      <section className="transmission" aria-label="Current round">
+      <section key={round} className="transmission" aria-label="Current round">
         <p className="kicker"><i/>{question[1]}</p><h2 ref={heading} tabIndex={-1}>{question[2]}</h2>
         <div aria-live="polite" aria-atomic="true">
           {diving&&<div className="result"><small>DELIVERING POLLEN</small><button onClick={()=>setFlightStart(null)}>Skip flight</button></div>}
           {verdict&&!diving&&<div className={rank?"result rarity":"result"} style={{"--rarity":rarity} as CSSProperties}>
-            {rank>0&&<div className="rarity-sparks" aria-hidden="true">{Array.from({length:rank+3},(_,i)=><i key={i} style={{"--angle":(i*360/(rank+3))+"deg","--reach":(22+rank*4)+"px"} as CSSProperties}/>)}</div>}<small>JEV AI’S ESTIMATE</small><h3>{verdict.tier}</h3>{gain>0&&<small>+{gain} POLLEN</small>}<p>{verdict.explanation}</p></div>}
+            {rank>0&&<div className="rarity-sparks" aria-hidden="true">{Array.from({length:rank+3},(_,i)=><i key={i} style={{"--angle":(i*360/(rank+3))+"deg","--reach":(22+rank*4)+"px"} as CSSProperties}/>)}</div>}<small>{verdict.source==="bank"?"FIELD GUIDE ESTIMATE":"JEV AI’S ESTIMATE"}</small><h3>{verdict.tier}</h3>{gain>0&&<small>+{gain} POLLEN</small>}<p>{verdict.explanation}</p></div>}
           {failed&&<p className="error">Judging unavailable.</p>}
         </div>
       </section>
-      <div className="garden" ref={garden} aria-label={`Your flower has grown ${score} units.`}><span className="height-level" style={{color:level.accent}}>LV {level.number} · {level.name}
+      <div className="garden" ref={garden} aria-label={`Your flower has grown ${score} units.`}><span key={score} className="height-level" style={{color:level.accent}}>LV {level.number} · {level.name}
         {level.next?<><progress aria-label={`Progress to ${level.next.name}`} value={score-level.height} max={level.next.height-level.height}/><span>{level.next.height-score} pollen to {level.next.name}</span></>:<span>Highest level reached</span>}</span></div>
       <form className="controls" onSubmit={e=>{e.preventDefault();void submit();}}>
         {canClarify&&<div className="clarify"><label htmlFor="context">How does it fit? (optional)</label><input id="context" maxLength={400} readOnly={pending} value={context} onChange={e=>setContext(e.target.value)} placeholder="On our robot, we use it to…"/></div>}
@@ -238,6 +240,6 @@ export default function Game({initialDeck,sleeping,resumeOnLoad,reloadProfile}: 
       <p>{score} pollen · {history.length} accepted answers</p>
       {history.length===0?<p>Your first scored answer will appear here.</p>:<ol className="history">{history.slice().reverse().map((entry,i)=><li key={history.length-i}><small>ROUND {entry.roundNumber??history.length-i}</small><p>{entry.prompt}</p><strong>{entry.answer}</strong><p>{entry.verdict.tier} · {entry.verdict.explanation}</p></li>)}</ol>}
     </dialog>
-    <dialog ref={help} onClose={()=>setHelpOpen(false)} aria-labelledby="help-title"><div className="dialoghead"><h2 id="help-title">How to play</h2><button className="help" onClick={()=>help.current?.close()}>Close</button></div><p>The timer bar empties in the time you choose. The clock pauses in the menu, during help and while judging. When the bar empties, the next question starts automatically. Give an unusual answer that still fits the FTC question. In BIOBUZZ, robots can place yellow POLLEN into a FLOWER from above. Here, your bee delivers it and each game point grows the flower one unit. A few words can earn any tier. Press Enter or select Judge my answer.</p><p>Your progress and flight log are saved in this browser. Anonymous answer counts across players help JEV AI estimate how often another team would give the same idea. Read its explanation, then choose Next question. If you see Try again, edit your answer or tell JEV AI how it fits.</p><dl>{tiers.map(([name,desc])=><div key={name}><dt style={{color:rarityColors[name]}}>{name} · {pollenByTier[name]} pollen</dt><dd>{desc}</dd></div>)}</dl><p>Judging references: <a href="https://ftc-resources.firstinspires.org/ftc/game">FIRST competition manual</a> and <a href="https://ftc-events.firstinspires.org/2026/awards">FTC Event Web season awards</a>.</p></dialog>
+    <dialog ref={help} onClose={()=>setHelpOpen(false)} aria-labelledby="help-title"><div className="dialoghead"><h2 id="help-title">How to play</h2><button className="help" onClick={()=>help.current?.close()}>Close</button></div><p>The timer bar empties in the time you choose. The clock pauses in the menu, during help and while judging. When the bar empties, the next question starts automatically. Give an unusual answer that still fits the FTC question. In BIOBUZZ, robots can place yellow POLLEN into a FLOWER from above. Here, your bee delivers it and each game point grows the flower one unit. A few words can earn any tier. Press Enter or select Judge my answer.</p><p>The field guide scores familiar ideas instantly. JEV AI judges new ideas using FTC references.</p><p>Your progress and flight log are saved in this browser. Anonymous answer counts across players help JEV AI estimate how often another team would give the same idea. Read its explanation, then choose Next question. If you see Try again, edit your answer or tell JEV AI how it fits.</p><dl>{tiers.map(([name,desc])=><div key={name}><dt style={{color:rarityColors[name]}}>{name} · {pollenByTier[name]} pollen</dt><dd>{desc}</dd></div>)}</dl><p>Judging references: <a href="https://ftc-resources.firstinspires.org/ftc/game">FIRST competition manual</a> and <a href="https://ftc-events.firstinspires.org/2026/awards">FTC Event Web season awards</a>.</p></dialog>
   </main>;
 }

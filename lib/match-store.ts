@@ -1,7 +1,8 @@
 import "server-only";
 import {getCloudflareContext} from "@opennextjs/cloudflare";
 import {randomUUID} from "node:crypto";
-import {questions,shuffle} from "./questions";
+import {questions,questionById} from "./questions";
+import {shuffle} from "./deck";
 import {answerMs,judgeGraceMs,sides,type MatchView,type Side,type Station,type Team} from "./match";
 
 export type Seat=Station&{token:string;pending:boolean;done:boolean};
@@ -77,7 +78,7 @@ export async function change<T>(operation:(state:State,now:number)=>T){
 
 export function start(state:State,now:number){
   state.phase="playing";
-  state.deck=shuffle().slice(0,7).map(q=>q[0]);
+  state.deck=shuffle(questions).slice(0,7).map(q=>q[0]);
   state.deadline=now+answerMs;
 }
 export function view(state:State,now:number,side?:Side):MatchView{
@@ -86,5 +87,5 @@ export function view(state:State,now:number,side?:Side):MatchView{
     const seat=state.seats[color];
     if(seat)stations[color]={team:seat.team,seen:seat.seen,score:seat.score,result:side===color||state.revealUntil?seat.result:null};
   }
-  return {phase:state.phase,id:state.id,round:state.round,total:state.deck.length,question:questions.find(q=>q[0]===state.deck[state.round])?.[2]??"",deadline:state.deadline,revealUntil:state.revealUntil,serverTime:now,stations,reason:state.reason};
+  return {phase:state.phase,id:state.id,round:state.round,total:state.deck.length,question:questionById.get(state.deck[state.round])?.[2]??"",deadline:state.deadline,revealUntil:state.revealUntil,serverTime:now,stations,reason:state.reason};
 }

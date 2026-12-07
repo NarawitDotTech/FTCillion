@@ -1,11 +1,14 @@
 "use client";
-import {useCallback,useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState,type CSSProperties} from "react";
 import {answerMs,sides,type MatchView,type Side} from "../../lib/match";
 import {rarityColors} from "../../lib/garden";
+
+import {BeeRace} from "./race";
 
 type Device={side:Side;token:string};
 const storage="ftcilliant.match.station";
 export default function Multiplayer(){
+  const [paused,setPaused] = useState(false);
   const [device,setDevice]=useState<Device|null>(null);
   const [match,setMatch]=useState<MatchView|null>(null);
   const [name,setName]=useState("");
@@ -70,9 +73,10 @@ export default function Multiplayer(){
   const winner=match?.stations.red && match.stations.blue
     ? match.stations.red.score===match.stations.blue.score?"Tie":match.stations.red.score>match.stations.blue.score?"Red wins":"Blue wins"
     : "";
-  return <main className="match-page">
-    <nav><a href="/">Solo game</a><a href="/admin">Booth admin</a></nav>
-    <h1>Red vs Blue</h1>
+  return <main className="match-page racing" data-motion={paused?"still":"on"}>
+    <nav><a href="/">Solo game</a><a href="/admin">Booth admin</a><button aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?"Resume animation":"Pause animation"}</button></nav>
+    <h1><span>Red</span> vs <em>Blue</em></h1>
+    <BeeRace match={match}/>
     {!device?<form className="station-form" onSubmit={event=>{event.preventDefault();void join();}}>
       <label>Team name<input required maxLength={60} value={name} onChange={event=>setName(event.target.value)}/></label>
       <label>Team number<input required pattern="[0-9]{1,8}" inputMode="numeric" value={number} onChange={event=>setNumber(event.target.value)}/></label>
@@ -80,16 +84,16 @@ export default function Multiplayer(){
       <button className="primary" disabled={pending}>Join match</button>
     </form>:<>
       <p>You’re playing at the <strong>{device.side==="red"?"Red":"Blue"}</strong> station.</p>
-      <div className="station-scoreboard">{sides.map(color=><section key={color} data-side={color}>
-        <h2>{color}</h2><p>{match?.stations[color]?match.stations[color].team.number+" · "+match.stations[color].team.name:"Waiting for team"}</p>
-        <strong>{match?.stations[color]?.score??0} pollen</strong>
-      </section>)}</div>
       {match?.phase==="lobby"&&<p role="status">Waiting for both stations to connect.</p>}
-      {match?.phase==="playing"&&<section className="station-round">
+      {match?.phase==="playing"&&<section key={match.round} className="station-round">
         <p>Question {match.round+1} of {match.total}</p>
         <h2>{match.question}</h2>
         <progress aria-label="Time remaining" value={Math.min(left,answerMs)} max={answerMs}/>
-        {verdict&&<div aria-live="polite"><strong style={{color:verdict.tier==="Try again"?undefined:rarityColors[verdict.tier]}}>{verdict.tier}</strong><p>{verdict.explanation}</p></div>}
+        {verdict&&<div className={verdict.tier==="Try again"?"result":"result rarity"} style={{"--rarity":verdict.tier==="Try again"?undefined:rarityColors[verdict.tier]} as CSSProperties} aria-live="polite">
+          {answer && verdict.tier!=="Try again" && <p className="race-answer">Your answer · {answer}</p>}
+          <small>{verdict.source==="bank"?"FIELD GUIDE ESTIMATE":"JEV AI’S ESTIMATE"}</small>
+          <h3>{verdict.tier}</h3><p>{verdict.explanation}</p>
+        </div>}
         {canAnswer?<form onSubmit={event=>{event.preventDefault();void submit();}}><label>Your answer<input required maxLength={600} readOnly={pending} value={answer} onChange={event=>setAnswer(event.target.value)}/></label><button className="primary" disabled={pending}>{pending?"Judging…":"Judge my answer"}</button></form>:
           <p role="status">{match.revealUntil?"Next question shortly.":"Waiting for the round to finish."}</p>}
       </section>}
