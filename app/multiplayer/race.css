@@ -40,7 +40,7 @@
 .race-console {padding:clamp(18px,2.2vw,30px);margin:0;background:linear-gradient(137deg,#343042,#292635 70%);border-top:4px solid #ecc461}
 .race-console h2,.race-result h2 {margin:0 0 16px;font-size:clamp(29px,3vw,43px);line-height:1.06}
 .race-console label,.race-console legend {font:600 13px/1.4 var(--mono);color:#f1e7df}
-.race-console input:not([type="radio"]) {display:block;margin-top:6px;width:100%;min-height:44px;background:#1c1926;color:var(--race-paper);border:2px solid #796981;border-radius:0;padding:8px 10px;font:16px system-ui,sans-serif}
+.race-console input:not([type="radio"]) {display:block;margin-top:6px;width:100%;min-height:44px;background:#1c1926;color:var(--race-paper);border:2px solid #796981;border-radius:0;padding:8px 10px;font:16px var(--body)}
 .join-panel {display:grid;gap:14px}.join-panel h2 {margin-bottom:0}
 .join-panel fieldset {border:0;min-width:0;margin:0;padding:0}.join-panel legend {margin-bottom:7px}
 .side-select {display:grid;grid-template-columns:1fr 1fr;gap:8px}
