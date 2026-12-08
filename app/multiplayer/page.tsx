@@ -25,6 +25,7 @@ export default function Multiplayer(){
   const [number,setNumber]=useState("");
   const [side,setSide]=useState<Side>("red");
   const [answer,setAnswer]=useState("");
+  const [context,setContext]=useState("");
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
   const [now,setNow]=useState(0);
@@ -59,7 +60,7 @@ export default function Multiplayer(){
     const timer=setInterval(()=>setNow(Date.now()+offset.current),200);
     return ()=>{clearInterval(interval);clearInterval(timer);};
   },[device,call]);
-  useEffect(()=>{setAnswer("");setError("");},[match?.id,match?.round]);
+  useEffect(()=>{setAnswer("");setContext("");setError("");},[match?.id,match?.round]);
   async function join(){
     setPending(true);setError("");
     token.current ||= Array.from(crypto.getRandomValues(new Uint8Array(18)), byte=>byte.toString(16).padStart(2,"0")).join("");
@@ -73,7 +74,7 @@ export default function Multiplayer(){
   async function submit(){
     if(!device||!match||pending||!answer.trim())return;
     setPending(true);setError("");
-    await call("answer",device,{id:match.id,round:match.round,answer});
+    await call("answer",device,{id:match.id,round:match.round,answer,context:context.trim()||undefined});
     setPending(false);
   }
   const own=device&&match?.stations[device.side];
@@ -114,9 +115,11 @@ export default function Multiplayer(){
           {verdict&&<div className={verdict.tier==="Try again"?"result":"result rarity"} style={{"--rarity":verdict.tier==="Try again"?undefined:rarityColors[verdict.tier]} as CSSProperties} aria-live="polite">
             {answer && verdict.tier!=="Try again" && <p className="race-answer">Your answer · {answer}</p>}
             <small>{verdict.source==="bank"?"FIELD GUIDE ESTIMATE":"JEV AI’S ESTIMATE"}</small><h3>{verdict.tier}</h3><p>{verdict.explanation}</p>
+            {verdict.correctedAnswer&&<p className="spelling-note">Spelling corrected to <strong>{verdict.correctedAnswer}</strong>.</p>}
           </div>}
           {canAnswer?<form onSubmit={event=>{event.preventDefault();void submit();}}>
-            <label>Your answer<input required maxLength={600} readOnly={pending} value={answer} onChange={event=>setAnswer(event.target.value)}/></label>
+            <label>Your answer<input required maxLength={600} readOnly={pending} value={answer} onChange={event=>{setAnswer(event.target.value);setContext("");}}/></label>
+            {verdict?.tier==="Try again"&&<label>How does it fit? (optional)<input maxLength={400} readOnly={pending} value={context} onChange={event=>setContext(event.target.value)}/></label>}
             <button className="primary" disabled={pending}>{pending?"Judging…":"Judge my answer"}</button></form>:
             <p role="status">{match.revealUntil?revealMessage:"Waiting for the round to finish."}</p>}
         </section> : <section className="race-console waiting-panel" role="status">

@@ -7,11 +7,13 @@ export const tiers = [
   ["Robotics Geeks", "A specialized robotics insight that few teams would think to apply to this particular question."],
   ["1 in ftcliion", "An exceptionally original answer that fits the question and makes sense once explained."],
 ] as const;
-export type Verdict = {source?: "bank"; tier: typeof tiers[number][0] | "Try again"; explanation: string};
+export type Verdict = {source?: "bank"; correctedAnswer?:string; tier: typeof tiers[number][0] | "Try again"; explanation: string};
 export function validVerdict(value: unknown): value is Verdict {
   if (!value || typeof value !== "object") return false;
-  const {tier, explanation} = value as Partial<Verdict>;
+  const {tier, explanation, correctedAnswer} = value as Partial<Verdict>;
   return (tier === "Try again" || tiers.some(([name]) => name === tier))
+    && (correctedAnswer===undefined || (typeof correctedAnswer==="string" && correctedAnswer.trim()===correctedAnswer &&
+      correctedAnswer.length>0 && correctedAnswer.length<=120 && !/[\r\n\p{Extended_Pictographic}]/u.test(correctedAnswer)))
     && typeof explanation === "string" && explanation.trim() === explanation && explanation.length > 0
     && explanation.length <= 360 && !/[\r\n%\p{Extended_Pictographic}]/u.test(explanation)
     && !/\bpercent(?:age)?\b/i.test(explanation)

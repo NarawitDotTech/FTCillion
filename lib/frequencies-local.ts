@@ -1,4 +1,4 @@
-import {frequencyKey} from "./bank/lookup";
+import {frequencyKey,oldFrequencyKeys} from "./bank/lookup";
 import "server-only";
 import {DatabaseSync} from "node:sqlite";
 import {createHmac,randomBytes} from "node:crypto";
@@ -25,9 +25,11 @@ export function open() {
   return db;
 }
 
-function ideaKey(question:string,answer:string) {
-  const idea=frequencyKey(question,answer);
+function digest(question:string,idea:string) {
   return createHmac("sha256",secret).update(question+"\0"+idea).digest("hex");
+}
+function ideaKey(question:string,answer:string) {
+  return digest(question,frequencyKey(question,answer));
 }
 export function sample(question:string,answer:string) {
   const db=open();
@@ -39,13 +41,15 @@ export function acceptedPlay(id:string,question:string,answer:string):Verdict|un
   const db=open();
   const row=db.prepare("SELECT question,idea,verdict FROM plays WHERE submission=?").get(id);
   if(!row)return;
-  if(row.question!==question||row.idea!==ideaKey(question,answer))throw new Error("Conflicting submission");
-  const verdict=JSON.parse(String(row.verdict));
-  if(!validVerdict(verdict))throw new Error("Invalid saved verdict");
+  const {keyVersion,...verdict}=JSON.parse(String(row.verdict));
+  if(!validVerdict(verdict))throw Error("Invalid saved verdict");
+  const keys=[frequencyKey(question,answer)];
+  if(keyVersion===undefined)keys.push(...oldFrequencyKeys(question,answer));
+  if(row.question!==question || !keys.some(key=>row.idea===digest(question,key)))throw Error("Conflicting submission");
   return verdict;
 }
 export function recordPlay(id:string,question:string,answer:string,verdict:Verdict) {
   const db=open();
-  db.prepare("INSERT OR IGNORE INTO plays VALUES (?,?,?,?)").run(id,question,ideaKey(question,answer),JSON.stringify(verdict));
+  db.prepare("INSERT OR IGNORE INTO plays VALUES (?,?,?,?)").run(id,question,ideaKey(question,answer),JSON.stringify({...verdict,keyVersion:2}));
   return acceptedPlay(id,question,answer)!;
 }

@@ -62,6 +62,7 @@ export async function POST(request:Request){
     if(body.action!=="answer")return failure("Invalid request.",400);
     const answer=typeof body.answer==="string"?body.answer.trim():"";
     if(!answer||answer.length>600)return failure("Enter an answer of up to 600 characters.",400);
+    if(body.context!==undefined && (typeof body.context!=="string" || body.context.length>400))return failure("Use up to 400 characters for context.",400);
     const reservation=await change((state,now)=>{
       const seat=state.seats[side];
       if(!seat||seat.token!==token||state.phase!=="playing"||body.id!==state.id||body.round!==state.round||now>=state.deadline||state.revealUntil||seat.pending||seat.done)return null;
@@ -72,7 +73,7 @@ export async function POST(request:Request){
     const question=questionById.get(reservation.question)!;
     let verdict:Verdict|null=null;
     try{
-      const result=await judge(question,answer,undefined,await sample(question[0],answer));
+      const result=await judge(question,answer,body.context?.trim(),await sample(question[0],answer));
       verdict=result.tier==="Try again"?result:await recordPlay(randomUUID(),question[0],answer,result);
     }catch(error){
       console.error("Match judging failed",error instanceof Error?error.message:"Unknown error");

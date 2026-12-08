@@ -79,3 +79,5 @@
 @keyframes transmit {to{box-shadow:0 0 10px #ffcf5880}}
 
 .race-answer {overflow-wrap:anywhere;color:#e4d9cd;font-size:14px}
+
+.result .spelling-note {margin-top:10px;color:#e6dcca;font-size:.88rem}

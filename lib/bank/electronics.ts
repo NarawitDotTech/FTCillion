@@ -197,6 +197,9 @@ export const electronics: Prompt[] = [
     answers: [
       ["Common", "Java is an immediate answer for teams that write FTC robot programs.", "java", "java language"],
       ["Common", "Python comes to mind quickly because many beginners learn it early.", "python", "python 3"],
+      ["Common", "C++ is familiar to robotics programmers working with embedded hardware.", "C++", "cpp", "c plus plus"],
+      ["Uncommon", "C is a familiar choice for writing firmware close to the hardware.", "C", "C language"],
+      ["Uncommon", "C# is a programming language that teams may know from desktop tools or game development.", "C#", "c sharp", "csharp"],
       ["Uncommon", "Kotlin is a familiar alternative for developers working with Android tools.", "kotlin"],
       ["Deep Cut", "Forth is a less frequently named language that has been used on small embedded systems.", "forth", "forth language"],
     ],
