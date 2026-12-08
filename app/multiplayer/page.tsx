@@ -1,14 +1,24 @@
 "use client";
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from "react";
-import {answerMs,sides,type MatchView,type Side} from "../../lib/match";
+import {answerMs,regulationRounds,roundLabel,sides,type MatchView,type Side} from "../../lib/match";
 import {rarityColors} from "../../lib/garden";
 
+import {BeeSprite} from "../bee-sprite";
+import {Finish} from "./finish";
+import "./race.css";
 import {BeeRace} from "./race";
 
 type Device={side:Side;token:string};
 const storage="ftcilliant.match.station";
 export default function Multiplayer(){
   const [paused,setPaused] = useState(false);
+  const [reduced,setReduced]=useState(false);
+  useEffect(()=>{
+    const media=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync=()=>setReduced(media.matches);
+    sync();media.addEventListener("change",sync);
+    return ()=>media.removeEventListener("change",sync);
+  },[]);
   const [device,setDevice]=useState<Device|null>(null);
   const [match,setMatch]=useState<MatchView|null>(null);
   const [name,setName]=useState("");
@@ -70,35 +80,51 @@ export default function Multiplayer(){
   const verdict=own?.result;
   const left=Math.max(0,(match?.deadline??0)-now);
   const canAnswer=match?.phase==="playing"&&!match.revealUntil&&left>0&&(!verdict||verdict.tier==="Try again");
-  const winner=match?.stations.red && match.stations.blue
-    ? match.stations.red.score===match.stations.blue.score?"Tie":match.stations.red.score>match.stations.blue.score?"Red wins":"Blue wins"
-    : "";
-  return <main className="match-page racing" data-motion={paused?"still":"on"}>
-    <nav><a href="/">Solo game</a><a href="/admin">Booth admin</a><button aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?"Resume animation":"Pause animation"}</button></nav>
-    <h1><span>Red</span> vs <em>Blue</em></h1>
-    <BeeRace match={match}/>
-    {!device?<form className="station-form" onSubmit={event=>{event.preventDefault();void join();}}>
-      <label>Team name<input required maxLength={60} value={name} onChange={event=>setName(event.target.value)}/></label>
-      <label>Team number<input required pattern="[0-9]{1,8}" inputMode="numeric" value={number} onChange={event=>setNumber(event.target.value)}/></label>
-      <label>Station<select value={side} onChange={event=>setSide(event.target.value as Side)}><option value="red">Red</option><option value="blue">Blue</option></select></label>
-      <button className="primary" disabled={pending}>Join match</button>
-    </form>:<>
-      <p>You’re playing at the <strong>{device.side==="red"?"Red":"Blue"}</strong> station.</p>
-      {match?.phase==="lobby"&&<p role="status">Waiting for both stations to connect.</p>}
-      {match?.phase==="playing"&&<section key={match.round} className="station-round">
-        <p>Question {match.round+1} of {match.total}</p>
-        <h2>{match.question}</h2>
-        <progress aria-label="Time remaining" value={Math.min(left,answerMs)} max={answerMs}/>
-        {verdict&&<div className={verdict.tier==="Try again"?"result":"result rarity"} style={{"--rarity":verdict.tier==="Try again"?undefined:rarityColors[verdict.tier]} as CSSProperties} aria-live="polite">
-          {answer && verdict.tier!=="Try again" && <p className="race-answer">Your answer · {answer}</p>}
-          <small>{verdict.source==="bank"?"FIELD GUIDE ESTIMATE":"JEV AI’S ESTIMATE"}</small>
-          <h3>{verdict.tier}</h3><p>{verdict.explanation}</p>
-        </div>}
-        {canAnswer?<form onSubmit={event=>{event.preventDefault();void submit();}}><label>Your answer<input required maxLength={600} readOnly={pending} value={answer} onChange={event=>setAnswer(event.target.value)}/></label><button className="primary" disabled={pending}>{pending?"Judging…":"Judge my answer"}</button></form>:
-          <p role="status">{match.revealUntil?"Next question shortly.":"Waiting for the round to finish."}</p>}
-      </section>}
-      {match?.phase==="finished"&&<section className="station-round"><h2>{winner||"Match ended"}</h2><p>{match.reason}</p><p>The booth admin can open the next match.</p></section>}
-    </>}
-    {error&&<p role="alert">{error}</p>}
+  const still=paused||reduced;
+  const lastRound=match && match.round+1>=regulationRounds;
+  const tied=match && match.stations.red?.score===match.stations.blue?.score;
+  const revealMessage=lastRound ? tied?"Scores tied. Tiebreaker up next.":"Final results shortly." : "Next question shortly.";
+  return <main className="race-page" data-motion={still?"still":"on"}>
+    <div className="race-top"><a className="brand" href="/"><span className="honeylogo" aria-hidden="true"/>ftcilliant</a>
+      <nav aria-label="Game controls"><a href="/">Solo game</a><a href="/admin">Booth admin</a>
+        <button disabled={reduced} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{reduced?"Reduced motion":paused?"Resume animation":"Pause animation"}</button></nav>
+    </div>
+    <div className="race-shell">
+      <div className="race-intro"><p className="console-label">Multiplayer · Pollen race</p>
+        <h1><span>Red</span> <small>vs</small> <em>Blue</em></h1>
+        <p>Grow the taller flower in seven questions. Tied teams keep playing.</p>
+      </div>
+      <div className="race-layout">
+        <BeeRace match={match} still={still}/>
+        {!device ? <form className="race-console join-panel" onSubmit={event=>{event.preventDefault();void join();}}>
+          <h2>Join the race</h2>
+          <fieldset><legend>Choose your station</legend><div className="side-select">{sides.map(color=>
+            <label key={color} data-side={color}>
+              <input type="radio" name="station" checked={color===side} value={color} onChange={()=>setSide(color)}/>
+              <BeeSprite side={color}/><span>{color}</span>
+            </label>)}</div></fieldset>
+          <label>Team name<input required maxLength={60} autoComplete="organization" value={name} onChange={event=>setName(event.target.value)}/></label>
+          <label>Team number<input required pattern="[0-9]{1,8}" maxLength={8} inputMode="numeric" value={number} onChange={event=>setNumber(event.target.value)}/></label>
+          <button className="primary" disabled={pending}>{pending?"Joining…":"Join match"}</button>
+        </form> : match?.phase==="finished" ? <Finish key={match.id} match={match} side={device.side}/> :
+        match?.phase==="playing" ? <section key={match.round} className="race-console station-round" aria-label="Current round">
+          <div className="round-meta"><span className="console-label" role="status">{roundLabel(match.round)}</span><b data-side={device.side}>{device.side} station</b></div>
+          <progress aria-label="Time remaining" value={Math.min(left,answerMs)} max={answerMs}/>
+          <h2>{match.question}</h2>
+          {verdict&&<div className={verdict.tier==="Try again"?"result":"result rarity"} style={{"--rarity":verdict.tier==="Try again"?undefined:rarityColors[verdict.tier]} as CSSProperties} aria-live="polite">
+            {answer && verdict.tier!=="Try again" && <p className="race-answer">Your answer · {answer}</p>}
+            <small>{verdict.source==="bank"?"FIELD GUIDE ESTIMATE":"JEV AI’S ESTIMATE"}</small><h3>{verdict.tier}</h3><p>{verdict.explanation}</p>
+          </div>}
+          {canAnswer?<form onSubmit={event=>{event.preventDefault();void submit();}}>
+            <label>Your answer<input required maxLength={600} readOnly={pending} value={answer} onChange={event=>setAnswer(event.target.value)}/></label>
+            <button className="primary" disabled={pending}>{pending?"Judging…":"Judge my answer"}</button></form>:
+            <p role="status">{match.revealUntil?revealMessage:"Waiting for the round to finish."}</p>}
+        </section> : <section className="race-console waiting-panel" role="status">
+          <BeeSprite side={device.side}/><p className="console-label">{device.side} station</p><h2>{match?"Ready to fly":"Connecting…"}</h2>
+          {match&&<p>The race starts when the {device.side==="red"?"blue":"red"} station joins.</p>}
+        </section>}
+      </div>
+      {error&&<p className="race-error" role="alert">{error}</p>}
+    </div>
   </main>;
 }

@@ -3,11 +3,12 @@ import {getCloudflareContext} from "@opennextjs/cloudflare";
 import {randomUUID} from "node:crypto";
 import {questions,questionById} from "./questions";
 import {shuffle} from "./deck";
-import {answerMs,judgeGraceMs,sides,type MatchView,type Side,type Station,type Team} from "./match";
+import {answerMs,judgeGraceMs,regulationRounds,sides,type MatchView,type Side,type Station,type Team} from "./match";
 
 export type Seat=Station&{token:string;pending:boolean;done:boolean};
 export type State={
   phase:MatchView["phase"];id:string;round:number;deck:string[];deadline:number;revealUntil:number;reason?:string;
+  overtime?:{question:string;remaining:string[]};
   seats:Record<Side,Seat|null>;teams:Record<string,Team>;
 };
 type Row={version:number;state:string};
@@ -42,11 +43,31 @@ async function store(){
   };
 }
 
+export function currentQuestionId(state:State) {
+  return state.overtime?.question ?? state.deck[state.round];
+}
+
+function nextTiebreaker(state:State) {
+  let remaining = state.overtime?.remaining;
+  if (!remaining?.length) {
+    const shuffled = shuffle(questions, currentQuestionId(state));
+    const pool = state.overtime ? shuffled : shuffled.filter(([id]) => !state.deck.includes(id));
+    remaining = pool.map(([id]) => id);
+  }
+  const [question, ...rest] = remaining;
+  state.overtime = {question, remaining:rest};
+}
+
 export function advance(state:State,now:number){
   if(state.phase!=="playing")return;
   if(state.revealUntil){
     if(now<state.revealUntil)return;
-    if(state.round+1>=state.deck.length){state.phase="finished";state.reason="Match complete";return;}
+    if(state.round+1>=state.deck.length){
+      if(state.seats.red?.score !== state.seats.blue?.score){
+        state.phase="finished";state.reason="Match complete";return;
+      }
+      nextTiebreaker(state);
+    }
     state.round++;
     state.deadline=now+answerMs;
     state.revealUntil=0;
@@ -78,7 +99,7 @@ export async function change<T>(operation:(state:State,now:number)=>T){
 
 export function start(state:State,now:number){
   state.phase="playing";
-  state.deck=shuffle(questions).slice(0,7).map(q=>q[0]);
+  state.deck=shuffle(questions).slice(0,regulationRounds).map(q=>q[0]);
   state.deadline=now+answerMs;
 }
 export function view(state:State,now:number,side?:Side):MatchView{
@@ -87,5 +108,8 @@ export function view(state:State,now:number,side?:Side):MatchView{
     const seat=state.seats[color];
     if(seat)stations[color]={team:seat.team,seen:seat.seen,score:seat.score,result:side===color||state.revealUntil?seat.result:null};
   }
-  return {phase:state.phase,id:state.id,round:state.round,total:state.deck.length,question:questionById.get(state.deck[state.round])?.[2]??"",deadline:state.deadline,revealUntil:state.revealUntil,serverTime:now,stations,reason:state.reason};
+  const red=stations.red, blue=stations.blue;
+  const winner=state.phase==="finished" && state.reason==="Match complete" && red && blue && red.score!==blue.score
+    ? (red.score>blue.score?"red":"blue") : null;
+  return {phase:state.phase,id:state.id,round:state.round,total:state.overtime?state.round+1:state.deck.length,winner,question:questionById.get(currentQuestionId(state))?.[2]??"",deadline:state.deadline,revealUntil:state.revealUntil,serverTime:now,stations,reason:state.reason};
 }

@@ -1,5 +1,5 @@
 import {randomUUID,timingSafeEqual,createHash} from "node:crypto";
-import {advance,change,fresh,start,view} from "../../../lib/match-store";
+import {advance,change,currentQuestionId,fresh,start,view} from "../../../lib/match-store";
 import {questionById} from "../../../lib/questions";
 import {judge} from "../../../lib/jev";
 import {sample,recordPlay} from "../../../lib/frequencies";
@@ -29,7 +29,7 @@ export async function POST(request:Request){
           if(state.phase==="playing"){state.phase="finished";state.reason="A station was disconnected by the booth admin";}
           state.seats[side]=null;
         }
-        if(body.action==="reset")Object.assign(state,fresh(state.teams),{reason:undefined});
+        if(body.action==="reset")Object.assign(state,fresh(state.teams),{reason:undefined,overtime:undefined});
         return {match:view(state,now),teams:Object.values(state.teams)};
       }));
     }
@@ -66,7 +66,7 @@ export async function POST(request:Request){
       const seat=state.seats[side];
       if(!seat||seat.token!==token||state.phase!=="playing"||body.id!==state.id||body.round!==state.round||now>=state.deadline||state.revealUntil||seat.pending||seat.done)return null;
       seat.pending=true;
-      return {question:state.deck[state.round],id:state.id,round:state.round};
+      return {question:currentQuestionId(state),id:state.id,round:state.round};
     });
     if(!reservation)return failure("This round is closed or already has an answer.");
     const question=questionById.get(reservation.question)!;
