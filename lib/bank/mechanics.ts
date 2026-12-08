@@ -47,6 +47,8 @@ export const mechanics: Prompt[] = [
     answers: [
       ["Common", "Mecanum drive is a familiar FTC layout for moving forwards, sideways, or diagonally.", "mecanum", "mecanum drive", "mecanum drivetrain"],
       ["Common", "Tank drive steers by commanding the left and right sides separately.", "tank drive", "tank", "differential drive", "skid steer"],
+      // Game Manual 0, Holonomic Drivetrains: four angled omni wheels form an X-drive.
+      ["Deep Cut", "An X-drive mounts four omni wheels diagonally so the robot can strafe, a layout fewer teams think to name.", "X-drive", "xdrive", "X drivetrain", "X drive train", "X wheel drive", "X wheels drive", "X wheel drivetrain", "X wheels drivetrain", "X wheels", "four omni wheels in an X", "4 omni wheels in an X"],
       ["Rare", "A kiwi drive often uses three omni wheels spaced around a triangular base.", "kiwi", "kiwi drive"],
       ["Robotics Geeks", "A differential swerve module combines two motor inputs to both steer and drive its wheel.", "differential swerve", "differential swerve drive"],
     ],
