@@ -1,12 +1,11 @@
 import {randomUUID,timingSafeEqual,createHash} from "node:crypto";
-import {advance,change,currentQuestionId,fresh,start,view} from "../../../lib/match-store";
+import {advance,change,currentQuestionId,fresh,inviteChooser,start,view} from "../../../lib/match-store";
 import {questionById} from "../../../lib/questions";
 import {judge} from "../../../lib/jev";
 import {sample,recordPlay} from "../../../lib/frequencies";
 import {pollenByTier,type Verdict} from "../../../lib/verdict";
 import {sides} from "../../../lib/match";
 
-const onlineMs=12_000;
 const hash=(value:string)=>createHash("sha256").update(value).digest();
 const failure=(error:string,status=409)=>Response.json({error},{status});
 
@@ -22,11 +21,12 @@ export async function POST(request:Request){
     if(["admin","end","release","reset"].includes(body.action)){
       if(!admin)return failure(pin?"Incorrect admin passcode.":"Set FTCILLIANT_ADMIN_PIN on the server first.",401);
       return Response.json(await change((state,now)=>{
-        if(body.action==="end" && state.phase==="playing"){
+        if(body.action==="end" && (state.phase==="playing" || state.phase==="choosing")){
           state.phase="finished";state.reason="Ended by the booth admin";
         }
         if(body.action==="release" && side){
           if(state.phase==="playing"){state.phase="finished";state.reason="A station was disconnected by the booth admin";}
+          if(state.phase==="choosing"){state.phase="lobby";state.chooser=null;}
           state.seats[side]=null;
         }
         if(body.action==="reset")Object.assign(state,fresh(state.teams),{reason:undefined,overtime:undefined});
@@ -46,7 +46,7 @@ export async function POST(request:Request){
         const team={name,number};
         state.teams[number]=team;
         state.seats[side]={team,token,seen:now,score:0,result:null,pending:false,done:false};
-        if(Object.values(state.seats).every(seat=>seat && now-seat.seen<onlineMs))start(state,now);
+        inviteChooser(state,now);
         return Response.json({match:view(state,now,side)});
       });
     }
@@ -55,7 +55,19 @@ export async function POST(request:Request){
         const seat=state.seats[side];
         if(!seat||seat.token!==token)return failure("This station was released.",410);
         if(now-seat.seen>=2000)seat.seen=now;
-        if(state.phase==="lobby"&&Object.values(state.seats).every(s=>s && now-s.seen<onlineMs))start(state,now);
+        inviteChooser(state,now);
+        return Response.json({match:view(state,now,side)});
+      });
+    }
+    if(body.action==="choose"){
+      const mode=body.difficulty;
+      if(mode!=="easy" && mode!=="hard")return failure("Choose Easy or Hard.",400);
+      return await change((state,now)=>{
+        if(state.seats[side]?.token!==token)return failure("This station was released.",410);
+        if(body.id!==state.id || state.chooser!==side)return failure("Only the selected station can choose the difficulty.",403);
+        if(state.phase==="playing" && state.difficulty===mode)return Response.json({match:view(state,now,side)});
+        if(state.phase!=="choosing")return failure("Difficulty selection has closed.");
+        start(state,now,mode);
         return Response.json({match:view(state,now,side)});
       });
     }

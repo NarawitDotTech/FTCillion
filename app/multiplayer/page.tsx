@@ -3,6 +3,8 @@ import {useCallback,useEffect,useRef,useState,type CSSProperties} from "react";
 import {answerMs,regulationRounds,roundLabel,sides,type MatchView,type Side} from "../../lib/match";
 import {rarityColors} from "../../lib/garden";
 
+import {DifficultyPicker} from "../difficulty-picker";
+import {difficultyNames,type Difficulty} from "../../lib/deck";
 import {BeeSprite} from "../bee-sprite";
 import {Finish} from "./finish";
 import "./race.css";
@@ -24,6 +26,7 @@ export default function Multiplayer(){
   const [name,setName]=useState("");
   const [number,setNumber]=useState("");
   const [side,setSide]=useState<Side>("red");
+  const [mode,setMode]=useState<Difficulty>("easy");
   const [answer,setAnswer]=useState("");
   const [context,setContext]=useState("");
   const [pending,setPending]=useState(false);
@@ -71,6 +74,12 @@ export default function Multiplayer(){
     }
     setPending(false);
   }
+  async function choose(){
+    if(!device || !match || pending)return;
+    setPending(true);setError("");
+    await call("choose",device,{id:match.id,difficulty:mode});
+    setPending(false);
+  }
   async function submit(){
     if(!device||!match||pending||!answer.trim())return;
     setPending(true);setError("");
@@ -108,8 +117,14 @@ export default function Multiplayer(){
           <label>Team number<input required pattern="[0-9]{1,8}" maxLength={8} inputMode="numeric" value={number} onChange={event=>setNumber(event.target.value)}/></label>
           <button className="primary" disabled={pending}>{pending?"Joining…":"Join match"}</button>
         </form> : match?.phase==="finished" ? <Finish key={match.id} match={match} side={device.side}/> :
-        match?.phase==="playing" ? <section key={match.round} className="race-console station-round" aria-label="Current round">
-          <div className="round-meta"><span className="console-label" role="status">{roundLabel(match.round)}</span><b data-side={device.side}>{device.side} station</b></div>
+        match?.phase==="choosing" ? <section className="race-console waiting-panel">
+          <BeeSprite side={match.chooser??device.side}/><p className="console-label">{match.chooser} station chooses</p>
+          {match.chooser===device.side ? <form onSubmit={event=>{event.preventDefault();void choose();}}>
+            <h2>Pick the race difficulty</h2><DifficultyPicker value={mode} onChange={setMode} disabled={pending}/>
+            <button className="primary" disabled={pending}>{pending?"Starting…":"Start race"}</button>
+          </form> : <div role="status"><h2>Waiting for {match.chooser=== "red"?"Red":"Blue"}</h2><p>The other station is choosing the difficulty for both teams.</p></div>}
+        </section> : match?.phase==="playing" ? <section key={match.round} className="race-console station-round" aria-label="Current round">
+          <div className="round-meta"><span className="console-label" role="status">{difficultyNames[match.difficulty??"hard"]} · {roundLabel(match.round)}</span><b data-side={device.side}>{device.side} station</b></div>
           <progress aria-label="Time remaining" value={Math.min(left,answerMs)} max={answerMs}/>
           <h2>{match.question}</h2>
           {verdict&&<div className={verdict.tier==="Try again"?"result":"result rarity"} style={{"--rarity":verdict.tier==="Try again"?undefined:rarityColors[verdict.tier]} as CSSProperties} aria-live="polite">
@@ -124,7 +139,7 @@ export default function Multiplayer(){
             <p role="status">{match.revealUntil?revealMessage:"Waiting for the round to finish."}</p>}
         </section> : <section className="race-console waiting-panel" role="status">
           <BeeSprite side={device.side}/><p className="console-label">{device.side} station</p><h2>{match?"Ready to fly":"Connecting…"}</h2>
-          {match&&<p>The race starts when the {device.side==="red"?"blue":"red"} station joins.</p>}
+          {match&&<p>When both stations join, one player is picked at random to choose the difficulty.</p>}
         </section>}
       </div>
       {error&&<p className="race-error" role="alert">{error}</p>}

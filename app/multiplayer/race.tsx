@@ -97,7 +97,7 @@ export function BeeRace({match,still}:{match:MatchView|null;still:boolean}) {
     });
   },[id,red,blue]);
   const difference=Math.abs(red-blue);
-  const status=!match || match.phase==="lobby" ? "Starting meadow" : match.phase==="finished" ? "Final garden" : "Live garden";
+  const status=!match || (match.phase==="lobby" || match.phase==="choosing") ? "Starting meadow" : match.phase==="finished" ? "Final garden" : "Live garden";
   return <section className="race-arena" aria-label="Live pollen race">
     <div className="arena-scores">{sides.map(side=>{
       const station=match?.stations[side];

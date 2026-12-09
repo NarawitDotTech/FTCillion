@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState,type CSSProperties} from "react";
-import type {Question} from "../lib/deck";
+import type {Question,QuestionDecks} from "../lib/deck";
 import {saveKey} from "../lib/progress";
 import {TeamButtonContent} from "./bee-sprite";
 import Game from "./game";
@@ -8,7 +8,7 @@ import Game from "./game";
 const idleMs=60_000;
 const wakeDistance=25;
 
-export default function Booth({initialDeck,archivedQuestions}:{initialDeck:Question[];archivedQuestions:Question[]}){
+export default function Booth({decks,archivedQuestions}:{decks:QuestionDecks;archivedQuestions:Question[]}){
   const [entry,setEntry]=useState<"checking"|"choose"|"wake-choice"|"continue"|"new">("checking");
   const [profileVersion,setProfileVersion]=useState(0);
   const [sleeping,setSleeping]=useState(false);
@@ -118,7 +118,7 @@ export default function Booth({initialDeck,archivedQuestions}:{initialDeck:Quest
     }catch{setError("Could not switch teams. Check this browser’s storage settings or choose Continue.");}
   }
   return <>
-    {(entry==="continue"||entry==="new")&&<Game key={profileVersion} reloadProfile={reloadProfile} initialDeck={initialDeck} archivedQuestions={archivedQuestions} sleeping={sleeping} resumeOnLoad={entry==="continue"}/>}
+    {(entry==="continue"||entry==="new")&&<Game key={profileVersion} reloadProfile={reloadProfile} decks={decks} archivedQuestions={archivedQuestions} sleeping={sleeping} resumeOnLoad={entry==="continue"}/>}
     {saverReady&&<div className="booth-saver" data-visible={sleeping} data-still={still} aria-hidden={!sleeping} inert={!sleeping}>
       <div className="saver-glow" aria-hidden="true"/>
       <div className="saver-pollen" aria-hidden="true">{Array.from({length:30},(_,i)=><i key={i} style={{

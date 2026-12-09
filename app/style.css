@@ -96,3 +96,14 @@
 .race-answer {overflow-wrap:anywhere;color:#e4d9cd;font-size:14px}
 
 .result .spelling-note {margin-top:10px;color:#e6dcca;font-size:.88rem}
+
+.difficulty-picker {min-width:0;margin:12px 0;padding:0;border:0}
+.difficulty-picker legend {background:var(--panel);color:var(--cream);font:700 14px var(--mono);padding:3px 8px}
+.difficulty-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.difficulty-options label {min-width:0;max-width:none;display:flex;align-items:center;gap:8px;padding:9px;background:var(--panel);color:var(--cream);border:2px solid #716474;cursor:pointer}
+.difficulty-options label:has(:checked) {border-color:var(--honey);background:#423643}
+.difficulty-options label:focus-within {outline:2px solid white;outline-offset:2px}
+.difficulty-options input[type=radio] {width:15px;height:15px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--honey)}
+.difficulty-options strong,.difficulty-options span span {display:block}
+.difficulty-options strong {font:700 21px/1.2 var(--pixel)}
+.difficulty-options span span {font:13px/1.35 var(--body)}

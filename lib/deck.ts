@@ -1,5 +1,9 @@
 export type Question = readonly [id: string, category: string, prompt: string];
 
+export type Difficulty = "easy" | "hard";
+export type QuestionDecks = Record<Difficulty, Question[]>;
+export const difficultyNames = {easy: "Easy", hard: "Hard"} as const;
+
 // Existing team saves can finish their current prompt after a bank update.
 export const legacyQuestions: Question[] = [
   ["pit-kit", "Pit repairs", "Name something in an FTC pit."],

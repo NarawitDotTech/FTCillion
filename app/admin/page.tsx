@@ -28,9 +28,9 @@ export default function Admin(){
       <label>Admin passcode<input required type="password" autoComplete="current-password" value={pin} onChange={event=>setPin(event.target.value)}/></label>
       <button className="primary">Open admin panel</button>
     </form>:match&&<>
-      <section className="station-round"><h2>Match</h2><p>{match.phase==="playing"?roundLabel(match.round):match.reason??"Waiting for teams"}</p>
-        <button disabled={match.phase!=="playing"} onClick={()=>void call("end")}>Force end game</button>{" "}
-        <button disabled={match.phase==="playing"} onClick={()=>void call("reset")}>Open new match</button>{" "}
+      <section className="station-round"><h2>Match</h2><p>{match.phase==="playing"?roundLabel(match.round):match.phase==="choosing"?`Waiting for the ${match.chooser} station to choose difficulty`:match.reason??"Waiting for teams"}</p>
+        <button disabled={match.phase!=="playing" && match.phase!=="choosing"} onClick={()=>void call("end")}>Force end game</button>{" "}
+        <button disabled={match.phase==="playing" || match.phase==="choosing"} onClick={()=>void call("reset")}>Open new match</button>{" "}
         <button onClick={()=>{setConnected(false);setSnapshot(null);setPin("");}}>Lock panel</button>
       </section>
       <h2>Devices</h2><div className="station-scoreboard">{sides.map(side=>{

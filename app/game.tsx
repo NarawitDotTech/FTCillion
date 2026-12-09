@@ -1,6 +1,7 @@
 "use client";
 import {useEffect, useRef, useState, useCallback, type CSSProperties} from "react";
-import {shuffle, type Question} from "../lib/deck";
+import {DifficultyPicker} from "./difficulty-picker";
+import {shuffle, difficultyNames, type Difficulty, type QuestionDecks, type Question} from "../lib/deck";
 import {tiers, pollenByTier, pollinationMs, validVerdict, type Verdict} from "../lib/verdict";
 
 import {restore,saveKey,roundSeconds,savedTeams,openTeam,teamKey,type Team,type Entry,type Progress} from "../lib/progress";
@@ -10,9 +11,11 @@ import {usePollenSound} from "./use-pollen-sound";
 import {BeeSprite,TeamButtonContent} from "./bee-sprite";
 import {Hive} from "./hive";
 
-export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoad,reloadProfile}: {initialDeck:Question[];archivedQuestions:Question[];sleeping:boolean;resumeOnLoad:boolean;reloadProfile:()=>void}) {
+export default function Game({decks,archivedQuestions,sleeping,resumeOnLoad,reloadProfile}: {decks:QuestionDecks;archivedQuestions:Question[];sleeping:boolean;resumeOnLoad:boolean;reloadProfile:()=>void}) {
   const sound=usePollenSound();
-  const [deck,setDeck] = useState(initialDeck);
+  const [difficulty,setDifficulty] = useState<Difficulty>("easy");
+  const [selectedMode,setSelectedMode] = useState<Difficulty>("easy");
+  const [deck,setDeck] = useState(decks.easy);
   const [deckStart,setDeckStart] = useState(0);
   const [menu,setMenu] = useState(true);
   const [started,setStarted] = useState(false);
@@ -58,13 +61,15 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
   const log=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     try {
-      const saved=restore(initialDeck,archivedQuestions);
-      setProfiles(savedTeams(initialDeck,archivedQuestions));
+      const saved=restore(decks,archivedQuestions);
+      setProfiles(savedTeams(decks,archivedQuestions));
       if(saved){
         setTeam(saved.team);
         setTeamName(saved.team?.name??"");setTeamNumber(saved.team?.number??"");
+        const mode = saved.difficulty === "easy" ? "easy" : "hard";
+        setDifficulty(mode);setSelectedMode(mode);
         const old=saved.run;
-        const validRun=old && Number.isInteger(old.start) && old.start>=0 && old.start<=saved.round && Number.isInteger(old.length) && old.length>=1 && old.length<=initialDeck.length && Number.isInteger(old.duration) && old.duration>=5 && old.duration<=180 && Number.isSafeInteger(old.initialScore) && old.initialScore>=0 && old.initialScore<=saved.score;
+        const validRun=old && Number.isInteger(old.start) && old.start>=0 && old.start<=saved.round && Number.isInteger(old.length) && old.length>=1 && old.length<=decks[mode].length && Number.isInteger(old.duration) && old.duration>=5 && old.duration<=180 && Number.isSafeInteger(old.initialScore) && old.initialScore>=0 && old.initialScore<=saved.score;
         const session=validRun?old:{start:saved.round,length:7,duration:roundSeconds,initialScore:saved.score};
         if(resumeOnLoad && saved.round-session.start<session.length)setMenu(false);
         setRun(session);setCountInput(String(session.length));setTimeInput(String(session.duration));
@@ -78,7 +83,7 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
   },[resumeOnLoad]);
   useEffect(()=>{
     if(!ready||!started)return;
-    const snapshot:Progress={team,run,deckStart,deck:deck.map(q=>q[0]),round,score,answer,context,verdict,seconds,canClarify,id:submissionId,history,paused};
+    const snapshot:Progress={team,difficulty,run,deckStart,deck:deck.map(q=>q[0]),round,score,answer,context,verdict,seconds,canClarify,id:submissionId,history,paused};
     try{
       const raw=JSON.stringify(snapshot);
       localStorage.setItem(saveKey,raw);
@@ -86,7 +91,7 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
       setSaveError(false);
     }
     catch{setSaveError(true);}
-  },[ready,started,deck,deckStart,round,score,answer,context,verdict,canClarify,submissionId,history,paused,seconds,run,team]);
+  },[ready,started,deck,deckStart,round,score,answer,context,verdict,canClarify,submissionId,history,paused,seconds,run,team,difficulty]);
   const help = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const question = deck[(round-deckStart) % deck.length];
@@ -122,7 +127,7 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
 
   function switchTeam(number:string){
     try{
-      if(openTeam(number,initialDeck,archivedQuestions)){reloadProfile();return true;}
+      if(openTeam(number,decks,archivedQuestions)){reloadProfile();return true;}
     }catch{}
     setProfileError("Could not open that team's save.");
     return false;
@@ -130,7 +135,7 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
 
   function beginRun(){
     const length=Number(countInput),duration=Number(timeInput);
-    if(!Number.isInteger(length)||length<1||length>initialDeck.length||!Number.isInteger(duration)||duration<5||duration>180)return;
+    if(!Number.isInteger(length)||length<1||length>decks[selectedMode].length||!Number.isInteger(duration)||duration<5||duration>180)return;
     const name=teamName.trim(),number=teamNumber.trim().replace(/^0+(?=\d)/,"");
     if(!name||!/^\d{1,8}$/.test(number)||Number(number)===0){
       setProfileError("Enter a team name and a positive team number.");
@@ -143,7 +148,10 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
     }
     setTeam({name,number});
     const index=started && !finished && scored?round+1:round;
-    if(deck.length === 1 || index-deckStart >= deck.length){setDeck(shuffle(initialDeck,question[0]));setDeckStart(index);}
+    if(selectedMode!==difficulty || deck.length===1 || index-deckStart>=deck.length){
+      setDeck(shuffle(decks[selectedMode],question[0]));setDeckStart(index);
+    }
+    setDifficulty(selectedMode);
     setRound(index);setRun({start:index,length,duration,initialScore:score});setSeconds(duration);
     setSubmissionId(crypto.randomUUID());setAnswer("");setContext("");setVerdict(null);setFailed(false);setCanClarify(false);
     setConfiguring(false);start();
@@ -170,10 +178,10 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
     finally {locked.current=false;setPending(false);}
   }
   const next=useCallback(()=>{
-    if (round+1-deckStart >= deck.length){setDeck(shuffle(initialDeck,question[0]));setDeckStart(round+1);}
+    if (round+1-deckStart >= deck.length){setDeck(shuffle(decks[difficulty],question[0]));setDeckStart(round+1);}
     if(round-run.start+1>=run.length)setMenu(true);
     setSeconds(run.duration);setSubmissionId(crypto.randomUUID());setRound(round+1);setContext("");setCanClarify(false);setAnswer("");setVerdict(null);setFailed(false);
-  },[round,deck,deckStart,run,initialDeck,question]);
+  },[round,deck,deckStart,run,decks,difficulty,question]);
   useEffect(()=>{
     if(ready && !sleeping && !menu && !helpOpen && expired && !pending && !locked.current)next();
   },[ready,sleeping,menu,helpOpen,expired,pending,next]);
@@ -193,18 +201,22 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
     {menu?<><section className="titlecard">
       <p className="kicker"><i/> BIOBUZZ ARCADE</p>
       <h1><span>Hive</span><br/>Dive</h1>
-      <p className="tagline">Name a motor, a tool, or a mechanism. The rarer your answer, the taller your flower grows.</p>
+      <p className="tagline">Name something from the field or the workshop. The rarer your answer, the taller your flower grows.</p>
       {team&&<p className="run-summary">Team {team.number} · {team.name}</p>}
       {finished&&<p className="run-summary">Dive complete · {score-run.initialScore} pollen in {run.length} questions</p>}
       {(!started||finished||configuring)?<form className="run-setup" onSubmit={e=>{e.preventDefault();beginRun();}}>
         {!team&&<div><label>Team name<input name="teamName" maxLength={60} required value={teamName} onChange={e=>setTeamName(e.target.value)}/></label>
         <label>Team number<input name="teamNumber" inputMode="numeric" pattern="[0-9]{1,8}" maxLength={8} required value={teamNumber} onChange={e=>setTeamNumber(e.target.value)}/></label></div>}
-        <div><label>Questions<input type="number" min="1" max={initialDeck.length} required value={countInput} onChange={e=>setCountInput(e.target.value)}/></label>
+        <DifficultyPicker value={selectedMode} onChange={mode=>{
+          setSelectedMode(mode);
+          if(Number(countInput)>decks[mode].length)setCountInput(String(decks[mode].length));
+        }}/>
+        <div><label>Questions<input type="number" min="1" max={decks[selectedMode].length} required value={countInput} onChange={e=>setCountInput(e.target.value)}/></label>
         <label>Seconds per answer<input type="number" min="5" max="180" required value={timeInput} onChange={e=>setTimeInput(e.target.value)}/></label></div>
         <button ref={launch} className="primary start" disabled={!ready} type="submit"><BeeSprite/> Start dive</button>
         {started&&!finished&&<button type="button" onClick={()=>setConfiguring(false)}>Cancel</button>}
       </form>:<><button ref={launch} className="primary start" disabled={!ready} onClick={start}><BeeSprite/> Resume dive</button>
-      <button className="logbutton" onClick={()=>setConfiguring(true)}>Set up new dive</button></>}
+      <button className="logbutton" onClick={()=>{setSelectedMode(difficulty);setCountInput(String(run.length));setConfiguring(true);}}>Set up new dive</button></>}
       {team&&<button className="team-button" onClick={()=>{
         try{localStorage.removeItem(saveKey);reloadProfile();}
         catch{setProfileError("Could not switch teams. Check this browser’s storage settings.");}
@@ -215,10 +227,10 @@ export default function Game({initialDeck,archivedQuestions,sleeping,resumeOnLoa
       {profileError&&<p className="run-summary" role="alert">{profileError}</p>}
       {history.length>0&&<ShareCard score={score} history={history} runStart={run.start}/>}
       {started&&<button className="logbutton" onClick={()=>log.current?.showModal()}>Flight log · {score} pollen</button>}
-    </section><footer><span>FTC ENGINEERING GAME</span><span>{initialDeck.length} QUESTIONS &nbsp; / &nbsp; 7 TIERS</span></footer></>:<>
+    </section><footer><span>FTC ENGINEERING GAME</span><span>{decks[(!started||finished||configuring)?selectedMode:difficulty].length} QUESTIONS &nbsp; / &nbsp; 7 TIERS</span></footer></>:<>
       <div className="hud"><span>ROUND <b>{`${round-run.start+1}/${run.length}`}</b></span><progress className="round-clock" aria-label="Round time remaining" aria-valuetext={`${seconds} seconds remaining`} value={seconds} max={run.duration}/><span>POLLEN <b>{score} pts</b></span></div>
       <section key={round} className="transmission" aria-label="Current round">
-        <p className="kicker"><i/>{question[1]}</p><h2 ref={heading} tabIndex={-1}>{question[2]}</h2>
+        <p className="kicker"><i/>{difficultyNames[difficulty]} · {question[1]}</p><h2 ref={heading} tabIndex={-1}>{question[2]}</h2>
         <div aria-live="polite" aria-atomic="true">
           {diving&&<div className="result"><small>DELIVERING POLLEN</small><button onClick={()=>setFlightStart(null)}>Skip flight</button></div>}
           {verdict&&!diving&&<div className={rank?"result rarity":"result"} style={{"--rarity":rarity} as CSSProperties}>

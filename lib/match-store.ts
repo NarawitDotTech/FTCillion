@@ -1,13 +1,14 @@
 import "server-only";
 import {getCloudflareContext} from "@opennextjs/cloudflare";
 import {randomUUID} from "node:crypto";
-import {questions,questionById} from "./questions";
-import {shuffle} from "./deck";
+import {questionDecks,questionById} from "./questions";
+import {shuffle,type Difficulty} from "./deck";
 import {answerMs,judgeGraceMs,regulationRounds,sides,type MatchView,type Side,type Station,type Team} from "./match";
 
 export type Seat=Station&{token:string;pending:boolean;done:boolean};
 export type State={
   phase:MatchView["phase"];id:string;round:number;deck:string[];deadline:number;revealUntil:number;reason?:string;
+  difficulty?:Difficulty|null;chooser?:Side|null;
   overtime?:{question:string;remaining:string[]};
   seats:Record<Side,Seat|null>;teams:Record<string,Team>;
 };
@@ -20,7 +21,7 @@ const select="SELECT version,state FROM booth_match WHERE id=1";
 const update="UPDATE booth_match SET version=version+1,state=? WHERE id=1 AND version=?";
 
 export function fresh(teams:State["teams"]={}):State{
-  return {phase:"lobby",id:randomUUID(),round:0,deck:[],deadline:0,revealUntil:0,seats:{red:null,blue:null},teams};
+  return {phase:"lobby",chooser:null,difficulty:null,id:randomUUID(),round:0,deck:[],deadline:0,revealUntil:0,seats:{red:null,blue:null},teams};
 }
 async function store(){
   let env: {FTCILLIANT_DB?:D1}|undefined;
@@ -50,7 +51,7 @@ export function currentQuestionId(state:State) {
 function nextTiebreaker(state:State) {
   let remaining = state.overtime?.remaining;
   if (!remaining?.length) {
-    const shuffled = shuffle(questions, currentQuestionId(state));
+    const shuffled = shuffle(questionDecks[state.difficulty ?? "hard"], currentQuestionId(state));
     const pool = state.overtime ? shuffled : shuffled.filter(([id]) => !state.deck.includes(id));
     remaining = pool.map(([id]) => id);
   }
@@ -97,9 +98,19 @@ export async function change<T>(operation:(state:State,now:number)=>T){
   throw Error("Match is busy. Try again.");
 }
 
-export function start(state:State,now:number){
+export function inviteChooser(state:State,now:number){
+  if(state.phase!=="lobby" || !sides.every(side=>{
+    const seat=state.seats[side];
+    return seat && now-seat.seen<12_000;
+  }))return;
+  state.chooser=sides[crypto.getRandomValues(new Uint8Array(1))[0]%2];
+  state.phase="choosing";
+}
+
+export function start(state:State,now:number,difficulty:Difficulty){
+  state.difficulty=difficulty;
   state.phase="playing";
-  state.deck=shuffle(questions).slice(0,regulationRounds).map(q=>q[0]);
+  state.deck=shuffle(questionDecks[difficulty]).slice(0,regulationRounds).map(q=>q[0]);
   state.deadline=now+answerMs;
 }
 export function view(state:State,now:number,side?:Side):MatchView{
@@ -111,5 +122,5 @@ export function view(state:State,now:number,side?:Side):MatchView{
   const red=stations.red, blue=stations.blue;
   const winner=state.phase==="finished" && state.reason==="Match complete" && red && blue && red.score!==blue.score
     ? (red.score>blue.score?"red":"blue") : null;
-  return {phase:state.phase,id:state.id,round:state.round,total:state.overtime?state.round+1:state.deck.length,winner,question:questionById.get(currentQuestionId(state))?.[2]??"",deadline:state.deadline,revealUntil:state.revealUntil,serverTime:now,stations,reason:state.reason};
+  return {phase:state.phase,chooser:state.chooser??null,difficulty:state.difficulty??(state.deck.length?"hard":null),id:state.id,round:state.round,total:state.overtime?state.round+1:state.deck.length,winner,question:questionById.get(currentQuestionId(state))?.[2]??"",deadline:state.deadline,revealUntil:state.revealUntil,serverTime:now,stations,reason:state.reason};
 }
