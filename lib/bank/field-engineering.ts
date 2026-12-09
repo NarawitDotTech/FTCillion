@@ -6,8 +6,8 @@ export const fieldEngineering: Prompt[] = [
     hint: "Picture a feature on the controller, on the robot, or in its code.",
     answers: [
       ["Common", "Slow mode gives the driver smaller movements for lining up.", "slow mode", "precision mode"],
-      ["Uncommon", "An arm preset gets the mechanism to a known height with one button.", "arm presets", "preset heights", "arm preset"],
-      ["Rare", "A rumble cue gives the driver feedback while their eyes stay on the field.", "rumble", "haptic feedback", "controller vibration"],
+      ["Rare", "An arm preset gets the mechanism to a known height with one button.", "arm presets", "preset heights", "arm preset"],
+      ["Deep Cut", "A rumble cue gives the driver feedback while their eyes stay on the field.", "rumble", "haptic feedback", "controller vibration"],
       ["Schooler", "Driving with the intake as the front lets the same stick motion follow the tool after the robot turns.", "intake relative driving", "drive relative to the intake"],
     ],
   },
@@ -27,8 +27,8 @@ export const fieldEngineering: Prompt[] = [
     answers: [
       ["Common", "An intake is easy to scout because a pickup shows how it handles a game piece.", "intake", "roller intake"],
       ["Common", "A lift is easy to spot when a robot reaches for a scoring target.", "lift", "elevator"],
-      ["Rare", "An indexer is a smaller mechanism that spaces pieces before the next action.", "indexer", "indexing mechanism"],
-      ["Deep Cut", "A floating mount can quietly keep an intake against the floor as the chassis pitches.", "floating intake mount", "floating intake suspension"],
+      ["Deep Cut", "An indexer is a smaller mechanism that spaces pieces before the next action.", "indexer", "indexing mechanism"],
+      ["Schooler", "A floating mount can quietly keep an intake against the floor as the chassis pitches.", "floating intake mount", "floating intake suspension"],
     ],
   },
   {
@@ -37,7 +37,7 @@ export const fieldEngineering: Prompt[] = [
     answers: [
       ["Common", "Reversing the intake backs a stuck piece out along its entry path.", "reverse the intake", "reverse", "run it backwards"],
       ["Uncommon", "Opening a gate gives a trapped piece a second way out.", "open a gate", "release gate"],
-      ["Rare", "A short pulse can move a stuck piece without running the mechanism through a full cycle.", "pulse the motor", "jog the motor", "jog the intake"],
+      ["Deep Cut", "A short pulse can move a stuck piece without running the mechanism through a full cycle.", "pulse the motor", "jog the motor", "jog the intake"],
       ["Schooler", "Reversing one roller can twist a wedged piece out of the angle that trapped it.", "reverse one roller", "reverse only one roller"],
     ],
   },
@@ -47,7 +47,7 @@ export const fieldEngineering: Prompt[] = [
     answers: [
       ["Common", "A bucket is an obvious receiver for a piece that drops from above.", "bucket", "bin"],
       ["Uncommon", "A funnel guides an off-center drop toward a smaller opening.", "funnel"],
-      ["Rare", "A fabric sling sags around a falling piece and slows it over a longer distance.", "fabric sling", "cloth hammock"],
+      ["Deep Cut", "A fabric sling sags around a falling piece and slows it over a longer distance.", "fabric sling", "cloth hammock"],
       ["Deep Cut", "Flexible fingers can bend on the way in and then keep the piece from bouncing back out.", "one way fingers", "flexible retaining fingers"],
     ],
   },
@@ -67,7 +67,7 @@ export const fieldEngineering: Prompt[] = [
     answers: [
       ["Common", "Labels make the right cable easier to find during a repair.", "labels", "label wires", "wire labels"],
       ["Uncommon", "An access panel lets a builder reach parts behind a cover.", "access panel", "removable panel"],
-      ["Deep Cut", "A captive nut lets a builder undo a screw even when a wrench cannot reach the far side.", "captive nut", "captive nuts"],
+      ["Schooler", "A captive nut lets a builder undo a screw even when a wrench cannot reach the far side.", "captive nut", "captive nuts"],
       ["Schooler", "Using one screw head size cuts down on tool changes during a rushed swap.", "one hex key for everything", "standardize screw heads"],
     ],
   },

@@ -48,15 +48,13 @@
 .booth-saver h1{position:relative;text-shadow:0 .035em #9f643d,0 0 .52em #ffc86136}
 .saver-glow,.saver-pollen{position:absolute;inset:0;pointer-events:none}.saver-glow{inset:-14%;background:radial-gradient(ellipse at 33% 62%,#82612648,transparent 48%),radial-gradient(ellipse at 70% 40%,#74477155,transparent 43%),radial-gradient(ellipse at 74% 74%,#295b6959,transparent 45%)}
 .saver-pollen i{position:absolute;width:4px;height:4px;background:#ffe19b;opacity:.6;box-shadow:0 0 8px #ffc86166}.saver-pollen i:nth-child(3n){background:#b1ede5;width:3px;height:3px}.saver-pollen i:nth-child(5n){background:#e4b4ff}
-.saver-orbit{position:absolute;width:min(82vw,1000px);height:clamp(125px,32vh,320px);pointer-events:none}.saver-bee{position:absolute;width:clamp(28px,4.8vw,66px);offset-path:ellipse(47% 46% at 50% 50%);offset-distance:86%;offset-rotate:0deg}.saver-bee svg{display:block;width:100%;overflow:visible}.saver-wing{transform-origin:15px 10px}
+.saver-orbit{position:absolute;width:min(82vw,1000px);height:clamp(125px,32vh,320px);pointer-events:none}.saver-bee{position:absolute;width:clamp(28px,4.8vw,66px);offset-path:ellipse(47% 46% at 50% 50%);offset-distance:86%;offset-rotate:0deg}.saver-bee svg{display:block;width:100%;overflow:visible}
 @media(prefers-reduced-motion:no-preference){
 .booth-saver[data-visible="true"][data-still="false"] .saver-glow{animation:saver-light 13s ease-in-out infinite alternate}
 .booth-saver[data-visible="true"][data-still="false"] .saver-pollen i{animation:saver-drift var(--period) ease-in-out var(--delay) infinite alternate}
 .booth-saver[data-visible="true"][data-still="false"] .saver-bee{animation:saver-flight 14s linear infinite}
-.booth-saver[data-visible="true"][data-still="false"] .saver-wing{animation:saver-wingbeat .18s ease-in-out infinite alternate}
 }
 @keyframes saver-flight{from{offset-distance:-14%}to{offset-distance:86%}}
-@keyframes saver-wingbeat{to{transform:scaleY(.48)}}
 @keyframes saver-light{to{transform:translate(4%,-3%) scale(1.09)}}
 @keyframes saver-drift{from{transform:translate(-10px,16px);opacity:.28}to{transform:translate(22px,-25px);opacity:.85}}
 .booth-saver[data-still="true"]{transition:none}

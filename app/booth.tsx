@@ -1,9 +1,11 @@
 "use client";
-import {useEffect,useState,type CSSProperties} from "react";
+import {useEffect,useState} from "react";
 import type {Question,QuestionDecks} from "../lib/deck";
 import {saveKey} from "../lib/progress";
 import {TeamButtonContent} from "./bee-sprite";
 import Game from "./game";
+import {SaverArt,scenes,type SaverScene} from "./saver-art";
+import "./saver-art.css";
 
 const idleMs=60_000;
 const wakeDistance=25;
@@ -12,7 +14,7 @@ export default function Booth({decks,archivedQuestions}:{decks:QuestionDecks;arc
   const [entry,setEntry]=useState<"checking"|"choose"|"wake-choice"|"continue"|"new">("checking");
   const [profileVersion,setProfileVersion]=useState(0);
   const [sleeping,setSleeping]=useState(false);
-  const [saverReady,setSaverReady]=useState(false);
+  const [scene,setScene]=useState<SaverScene|null>(null);
   const [still,setStill]=useState(false);
   const [error,setError]=useState("");
 
@@ -20,6 +22,19 @@ export default function Booth({decks,archivedQuestions}:{decks:QuestionDecks;arc
     const navigation=performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming|undefined;
     setEntry(navigation?.type==="reload"?"choose":"new");
 
+    let remainingScenes:SaverScene[]=[];
+    let previous:SaverScene|undefined;
+    function nextScene(){
+      if(!remainingScenes.length)remainingScenes=[...scenes];
+      const choices=remainingScenes.filter(item=>item!==previous);
+      const next=choices[Math.floor(Math.random()*choices.length)];
+      remainingScenes.splice(remainingScenes.indexOf(next),1);
+      previous=next;
+      setScene(next);
+    }
+    const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+    let sceneTimer=0;
+    let paused=false;
     let lastInput=Date.now();
     let timer=0;
     let asleep=false;
@@ -30,8 +45,13 @@ export default function Booth({decks,archivedQuestions}:{decks:QuestionDecks;arc
       if(left>0){timer=window.setTimeout(check,left);return;}
       asleep=true;
       anchor=position;
-      setStill(document.querySelector(".arcade")?.getAttribute("data-motion")==="still");
-      setSaverReady(true);
+      const game=document.querySelector(".arcade");
+      if(game)paused=game.getAttribute("data-motion")==="still";
+      setStill(paused);
+      nextScene();
+      sceneTimer=window.setInterval(()=>{
+        if(!document.hidden && !paused && !motion.matches)nextScene();
+      },24_000);
       setSleeping(true);
     }
     function input(event:Event){
@@ -48,6 +68,7 @@ export default function Booth({decks,archivedQuestions}:{decks:QuestionDecks;arc
         const key=event instanceof KeyboardEvent && !event.repeat && ["Enter"," ","Escape","Tab"].includes(event.key);
         if(!moved&&!touch&&!key)return;
         event.preventDefault();event.stopPropagation();
+        clearInterval(sceneTimer);
         asleep=false;setEntry("wake-choice");setSleeping(false);
         timer=window.setTimeout(check,idleMs);
       }
@@ -57,7 +78,7 @@ export default function Booth({decks,archivedQuestions}:{decks:QuestionDecks;arc
     for(const name of events)window.addEventListener(name,input,true);
     timer=window.setTimeout(check,idleMs);
     return ()=>{
-      clearTimeout(timer);
+      clearTimeout(timer);clearInterval(sceneTimer);
       for(const name of events)window.removeEventListener(name,input,true);
     };
   },[]);
@@ -119,18 +140,8 @@ export default function Booth({decks,archivedQuestions}:{decks:QuestionDecks;arc
   }
   return <>
     {(entry==="continue"||entry==="new")&&<Game key={profileVersion} reloadProfile={reloadProfile} decks={decks} archivedQuestions={archivedQuestions} sleeping={sleeping} resumeOnLoad={entry==="continue"}/>}
-    {saverReady&&<div className="booth-saver" data-visible={sleeping} data-still={still} aria-hidden={!sleeping} inert={!sleeping}>
-      <div className="saver-glow" aria-hidden="true"/>
-      <div className="saver-pollen" aria-hidden="true">{Array.from({length:30},(_,i)=><i key={i} style={{
-        left:((i*37+7)%100)+"%",top:((i*53+9)%100)+"%",
-        "--period":(9+i%7)+"s","--delay":-(i*1.7)+"s"
-      } as CSSProperties}/>)}</div>
-      <div className="saver-orbit" aria-hidden="true"><div className="saver-bee"><svg viewBox="0 0 36 25" fill="none" shapeRendering="crispEdges">
-        <g className="saver-wing" fill="#c4f4eb"><path d="M14 11V6H9V2H4v5h4v3z"/><path d="M16 10V4h4V1h4v5h-3v4z"/></g>
-        <path fill="#282336" d="M1 14h4v-3h4V9h17v2h5v3h3v6h-4v3H10v-2H5v-4H1z"/>
-        <path fill="#ffcf58" d="M6 13h5v7H7zm9-2h4v10h-4zm8 0h4v2h4v6h-3v2h-5z"/>
-        <path fill="#bff9ff" d="M25 14h7v3h-7z"/><path fill="#fff3bc" d="M9 11h3v2H9z"/>
-      </svg></div></div>
+    {scene&&<div className="booth-saver" data-visible={sleeping} data-still={still} aria-hidden={!sleeping} inert={!sleeping}>
+      <SaverArt key={scene} scene={scene}/>
       <h1>ftcilliant</h1>
     </div>}
     {!sleeping&&(entry==="choose"||entry==="wake-choice")?<main className="booth-choice" data-still={still}><section aria-labelledby="booth-title">

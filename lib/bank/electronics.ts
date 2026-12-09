@@ -7,7 +7,7 @@ export const electronics: Prompt[] = [
     answers: [
       ["Common", "A distance sensor is an easy first pick for a robot that needs to spot an obstacle.", "distance sensor", "range sensor", "rangefinder"],
       ["Common", "A color sensor is a familiar way for a robot to tell objects apart.", "color sensor", "colour sensor"],
-      ["Rare", "A potentiometer can report how far a joint has turned through a change in voltage.", "potentiometer", "rotary potentiometer"],
+      ["Deep Cut", "A potentiometer can report how far a joint has turned through a change in voltage.", "potentiometer", "rotary potentiometer"],
       ["Robotics Geeks", "A load cell senses force through tiny changes in the shape of its body.", "load cell", "loadcell"],
     ],
   },
@@ -27,7 +27,7 @@ export const electronics: Prompt[] = [
     answers: [
       ["Common", "USB is an everyday connector that teams see on computers and control hardware.", "USB", "USB plug", "USB connector"],
       ["Uncommon", "An XT30 plug brings to mind the power connections on many FTC robots.", "XT30", "XT-30", "XT30 connector"],
-      ["Rare", "A ring terminal slides over a stud so a nut can hold the electrical connection tight.", "ring terminal", "ring lug", "ring connector"],
+      ["Deep Cut", "A ring terminal slides over a stud so a nut can hold the electrical connection tight.", "ring terminal", "ring lug", "ring connector"],
       ["Deep Cut", "A pogo pin uses a tiny spring to make an electrical contact that can separate again.", "pogo pin", "pogo pins", "spring loaded pogo pin"],
     ],
   },
@@ -38,7 +38,7 @@ export const electronics: Prompt[] = [
       ["Common", "Rubber is a familiar example of a material used to insulate electrical parts.", "rubber", "rubber insulation"],
       ["Common", "Plastic insulation is easy to see around the wires on a robot.", "plastic", "plastic insulation"],
       ["Rare", "Porcelain is a ceramic often chosen for its ability to insulate electrical conductors.", "porcelain", "porcelain ceramic"],
-      ["Deep Cut", "Thin sheets of mica insulate parts electrically even where heat rules out many plastics.", "mica", "mica sheet"],
+      ["Schooler", "Thin sheets of mica insulate parts electrically even where heat rules out many plastics.", "mica", "mica sheet"],
     ],
   },
   {
@@ -47,7 +47,7 @@ export const electronics: Prompt[] = [
     answers: [
       ["Common", "Copper is the first conductor many teams meet inside a robot wire.", "copper", "copper wire"],
       ["Uncommon", "Aluminum conducts current and is used for some power lines as well as robot frames.", "aluminum", "aluminium", "aluminum foil"],
-      ["Rare", "Graphite can carry current along the dark mark left by a pencil.", "graphite", "pencil lead"],
+      ["Deep Cut", "Graphite can carry current along the dark mark left by a pencil.", "graphite", "pencil lead"],
       ["Schooler", "Salt water conducts because dissolved ions can move through the liquid carrying charge.", "salt water", "saltwater", "saline"],
     ],
   },
@@ -57,7 +57,7 @@ export const electronics: Prompt[] = [
     answers: [
       ["Common", "A fuse breaks the circuit when too much current heats its element.", "fuse", "inline fuse"],
       ["Uncommon", "A circuit breaker can interrupt excessive current and then be reset.", "circuit breaker", "breaker"],
-      ["Deep Cut", "A keyed plug makes it physically difficult to connect power with the polarity reversed.", "keyed plug", "keyed connector"],
+      ["Schooler", "A keyed plug makes it physically difficult to connect power with the polarity reversed.", "keyed plug", "keyed connector"],
       ["Robotics Geeks", "A flyback diode gives current from a switched coil a path that limits the voltage spike.", "flyback diode", "freewheel diode", "freewheeling diode"],
     ],
   },

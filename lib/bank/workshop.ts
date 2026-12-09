@@ -17,8 +17,8 @@ export const workshop: Prompt[] = [
     answers: [
       ["Common", "A marker leaves a line that is easy to see across a sheet.", "marker", "permanent marker", "sharpie"],
       ["Uncommon", "A pencil leaves a fine, erasable line on a wood prototype.", "pencil", "carpenter pencil"],
-      ["Rare", "A center punch leaves a small dent where a hole should begin.", "center punch", "centre punch"],
-      ["Deep Cut", "A transfer punch reaches through an existing hole to mark the matching center on the next part.", "transfer punch", "hole transfer punch"],
+      ["Deep Cut", "A center punch leaves a small dent where a hole should begin.", "center punch", "centre punch"],
+      ["Schooler", "A transfer punch reaches through an existing hole to mark the matching center on the next part.", "transfer punch", "hole transfer punch"],
     ],
   },
   {
@@ -27,8 +27,8 @@ export const workshop: Prompt[] = [
     answers: [
       ["Common", "A clamp is an obvious way to secure a workpiece to a bench.", "clamp", "clamps", "clamp it down"],
       ["Common", "A bench vise grips a part between two jaws.", "vise", "vice", "bench vise", "bench vice"],
-      ["Rare", "Double-sided tape can hold a thin sheet flat for light work.", "double sided tape", "double-sided tape fixture"],
-      ["Deep Cut", "A V-block gives round stock two lines of contact so a clamp can hold it without rolling.", "v block and clamp", "clamped v block", "v block"],
+      ["Deep Cut", "Double-sided tape can hold a thin sheet flat for light work.", "double sided tape", "double-sided tape fixture"],
+      ["Schooler", "A V-block gives round stock two lines of contact so a clamp can hold it without rolling.", "v block and clamp", "clamped v block", "v block"],
     ],
   },
   {

@@ -16,7 +16,7 @@ export const season: Prompt[] = [
     answers: [
       ["Common", "The hive is a natural landmark because teams aim their shots there.", "hive", "alliance hive"],
       ["Common", "Flowers are easy landmarks for a driver lining up to place a ball.", "flower", "flowers"],
-      ["Uncommon", "The alliance garden gives drivers a starting reference for finding loose pieces.", "garden", "alliance garden"],
+      ["Rare", "The alliance garden gives drivers a starting reference for finding loose pieces.", "garden", "alliance garden"],
       ["Rare", "A field corner is a simple landmark even when the pieces around it move.", "corner", "field corner"],
     ],
   },
@@ -54,7 +54,7 @@ export const season: Prompt[] = [
     answers: [
       ["Common", "Driving along a programmed path is a familiar autonomous action.", "drive", "move", "follow a path"],
       ["Uncommon", "A robot can collect pollen during the autonomous period.", "collect pollen", "pick up pollen"],
-      ["Rare", "Lining up with a hive cell gives the next shot a better chance.", "aim at the hive", "line up a shot"],
+      ["Deep Cut", "Lining up with a hive cell gives the next shot a better chance.", "aim at the hive", "line up a shot"],
     ],
   },
   {
@@ -63,7 +63,7 @@ export const season: Prompt[] = [
     answers: [
       ["Common", "Announcers call out the score to help the crowd follow the match.", "score", "the score", "points"],
       ["Uncommon", "A hive tip gives the announcer a visible scoring moment to describe.", "hive tip", "the hive tipped"],
-      ["Rare", "A change in flower ownership can alter the match right near the end.", "flower changes hands", "flower ownership"],
+      ["Deep Cut", "A change in flower ownership can alter the match right near the end.", "flower changes hands", "flower ownership"],
     ],
   },
   {
@@ -71,8 +71,8 @@ export const season: Prompt[] = [
     hint: "Imagine sharing the field and deciding where each robot will go.",
     answers: [
       ["Common", "Sharing a starting position helps partners line up before the match.", "starting position", "where we start"],
-      ["Uncommon", "Calling out a target flower helps partners spread their efforts.", "which flower", "target flower"],
-      ["Rare", "Explaining a pickup route gives both robots room to collect pieces.", "pickup route", "which path we take"],
+      ["Rare", "Calling out a target flower helps partners spread their efforts.", "which flower", "target flower"],
+      ["Deep Cut", "Explaining a pickup route gives both robots room to collect pieces.", "pickup route", "which path we take"],
     ],
   },
 ];
