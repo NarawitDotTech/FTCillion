@@ -2,7 +2,7 @@ import type {Prompt} from "./types";
 
 export const hardware: Prompt[] = [
   {
-    id: "hw-onboard", category: "Robot design", prompt: "Name something that could be part of a robot.",
+    id: "hw-onboard", category: "Robot design", prompt: "Name a robot part.",
     hint: "Picture a tiny piece, a big assembly, or something a team repurposed.",
     answers: [
       ["Common", "A wheel is easy to point out on the robots most teams see.", "wheel", "wheels", "drive wheel"],
@@ -36,7 +36,7 @@ export const hardware: Prompt[] = [
     ],
   },
   {
-    id: "hw-first-model", category: "Prototyping", prompt: "Name something you could make a first model out of.",
+    id: "hw-first-model", category: "Prototyping", prompt: "Name a prototyping material.",
     hint: "Think of anything you could shape, stack, cut, or take apart again.",
     answers: [
       ["Common", "Cardboard is an easy starting point for quickly trying out a shape.", "cardboard", "cardboard box", "corrugated cardboard"],
@@ -168,7 +168,7 @@ export const hardware: Prompt[] = [
     ],
   },
   {
-    id: "hw-wear", category: "Pit repairs", prompt: "Name a clue that a robot needs some attention.",
+    id: "hw-wear", category: "Pit repairs", prompt: "Name a sign of robot trouble.",
     hint: "You might spot, hear, smell, or feel the clue.",
     answers: [
       ["Common", "A loose wheel is one of the most visible reasons to bring a robot to the pit.", "loose wheel", "wobbly wheel", "wheel wobble"],
@@ -212,7 +212,7 @@ export const hardware: Prompt[] = [
     ],
   },
   {
-    id: "hw-keep", category: "Prototyping", prompt: "Name something you'd keep after taking an old robot apart.",
+    id: "hw-keep", category: "Prototyping", prompt: "Name a robot part worth salvaging.",
     hint: "Something can be worth keeping for building, learning, or remembering.",
     answers: [
       ["Common", "Motors are valuable reusable parts that many teams carry into their next build.", "motor", "motors", "drive motors"],

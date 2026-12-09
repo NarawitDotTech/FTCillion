@@ -11,7 +11,7 @@ export const season: Prompt[] = [
     ],
   },
   {
-    id: "buzz-landmarks", category: "BIOBUZZ", prompt: "Name a landmark on the BIOBUZZ field.",
+    id: "buzz-landmarks", category: "BIOBUZZ", prompt: "Name a BIOBUZZ field landmark.",
     hint: "Picture a spot a driver could point out to their partner.",
     answers: [
       ["Common", "The hive is a natural landmark because teams aim their shots there.", "hive", "alliance hive"],
@@ -21,7 +21,7 @@ export const season: Prompt[] = [
     ],
   },
   {
-    id: "buzz-do", category: "BIOBUZZ", prompt: "Name something you might see a robot do in BIOBUZZ.",
+    id: "buzz-do", category: "BIOBUZZ", prompt: "Name a BIOBUZZ robot action.",
     hint: "Follow a robot from picking up a ball to letting it go.",
     answers: [
       ["Common", "Collecting pollen is one of the first actions spectators see.", "pick up pollen", "collect pollen", "intake pollen"],

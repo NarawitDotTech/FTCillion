@@ -12,7 +12,7 @@ export const workshop: Prompt[] = [
     ],
   },
   {
-    id: "shop-marking", category: "Shop tools", prompt: "Name a tool for marking a part.",
+    id: "shop-marking", category: "Shop tools", prompt: "Name a marking tool.",
     hint: "Think of how a builder leaves a line, dot, or temporary mark on stock.",
     answers: [
       ["Common", "A marker leaves a line that is easy to see across a sheet.", "marker", "permanent marker", "sharpie"],
@@ -103,7 +103,7 @@ export const workshop: Prompt[] = [
     ],
   },
   {
-    id: "shop-sheet", category: "Materials", prompt: "Name a material that comes in sheets.",
+    id: "shop-sheet", category: "Materials", prompt: "Name a sheet material.",
     hint: "Picture a flat piece you could buy and cut several smaller parts from.",
     answers: [
       ["Common", "Cardboard comes in sheets that are easy to cut for a mock-up.", "cardboard", "corrugated cardboard"],
@@ -174,7 +174,7 @@ export const workshop: Prompt[] = [
     ],
   },
   {
-    id: "shop-jig", category: "Assembly", prompt: "Name a workshop jig or guide.",
+    id: "shop-jig", category: "Assembly", prompt: "Name a jig or guide.",
     hint: "Think of a homemade or purchased aid that helps repeat the same operation.",
     answers: [
       ["Common", "A drill guide helps a builder put a hole where it belongs.", "drill guide", "drilling jig", "drill jig"],
@@ -194,7 +194,7 @@ export const workshop: Prompt[] = [
     ],
   },
   {
-    id: "shop-drawing-view", category: "CAD", prompt: "Name a view on an engineering drawing.",
+    id: "shop-drawing-view", category: "CAD", prompt: "Name a drawing view.",
     hint: "Imagine looking at the part from another side or revealing what is hidden inside.",
     answers: [
       ["Common", "A front view shows the part from a familiar straight-on direction.", "front", "front view", "front elevation"],
@@ -204,7 +204,7 @@ export const workshop: Prompt[] = [
     ],
   },
   {
-    id: "shop-sketch-rule", category: "CAD", prompt: "Name a rule for a CAD sketch.",
+    id: "shop-sketch-rule", category: "CAD", prompt: "Name a sketch constraint.",
     hint: "Think of a relationship that tells drawn lines, points, or circles how to behave.",
     answers: [
       ["Common", "Horizontal is an easy rule to picture because it keeps a line level in the sketch.", "horizontal", "horizontal constraint"],

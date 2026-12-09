@@ -12,7 +12,7 @@ export const electronics: Prompt[] = [
     ],
   },
   {
-    id: "elec-switch", category: "Electronics", prompt: "Name a kind of switch.",
+    id: "elec-switch", category: "Electronics", prompt: "Name a switch.",
     hint: "Think of something that changes an electrical connection when you move it or come near it.",
     answers: [
       ["Common", "A push button closes or opens a circuit with a familiar press.", "push button", "pushbutton", "button"],
@@ -42,7 +42,7 @@ export const electronics: Prompt[] = [
     ],
   },
   {
-    id: "elec-conductor", category: "Materials", prompt: "Name something that conducts electricity.",
+    id: "elec-conductor", category: "Materials", prompt: "Name an electrical conductor.",
     hint: "Think of something that could carry current across a gap in a circuit.",
     answers: [
       ["Common", "Copper is the first conductor many teams meet inside a robot wire.", "copper", "copper wire"],
@@ -102,7 +102,7 @@ export const electronics: Prompt[] = [
     ],
   },
   {
-    id: "elec-power-source", category: "Power", prompt: "Name a source of electrical power.",
+    id: "elec-power-source", category: "Power", prompt: "Name a power source.",
     hint: "Think about what might supply energy to a circuit in the pit or in a lab.",
     answers: [
       ["Common", "A battery is the power source teams handle whenever they prepare a robot.", "battery", "battery pack", "rechargeable battery"],
@@ -162,7 +162,7 @@ export const electronics: Prompt[] = [
     ],
   },
   {
-    id: "elec-gamepad", category: "Controls", prompt: "Name a control on a gamepad.",
+    id: "elec-gamepad", category: "Controls", prompt: "Name a gamepad control.",
     hint: "Picture a controller in your hands and name something you could move or press.",
     answers: [
       ["Common", "A joystick is one of the first controls most drivers reach for.", "joystick", "thumbstick", "analog stick"],
@@ -205,7 +205,7 @@ export const electronics: Prompt[] = [
     ],
   },
   {
-    id: "elec-data-type", category: "Programming", prompt: "Name a type of data a program can store.",
+    id: "elec-data-type", category: "Programming", prompt: "Name a data type.",
     hint: "Picture information in a variable or file and describe what kind of value it contains.",
     answers: [
       ["Common", "An integer is a familiar way to store a whole number such as a count.", "integer", "int", "whole number"],
@@ -215,7 +215,7 @@ export const electronics: Prompt[] = [
     ],
   },
   {
-    id: "elec-debug-tool", category: "Programming", prompt: "Name a tool for finding a bug in code.",
+    id: "elec-debug-tool", category: "Programming", prompt: "Name a debugging tool.",
     hint: "Picture a programming tool that makes a hidden mistake easier to see.",
     answers: [
       ["Common", "A print statement shows which values the program actually sees as it runs.", "print statement", "print statements", "debug print"],
@@ -235,7 +235,7 @@ export const electronics: Prompt[] = [
     ],
   },
   {
-    id: "elec-unit", category: "Measurement", prompt: "Name a unit used in engineering.",
+    id: "elec-unit", category: "Measurement", prompt: "Name a unit of measurement.",
     hint: "Picture the word or symbol written after a measurement.",
     answers: [
       ["Common", "Millimeters appear on drawings and rulers throughout a robotics workshop.", "millimeter", "millimetre", "mm", "millimeters"],
@@ -275,7 +275,7 @@ export const electronics: Prompt[] = [
     ],
   },
   {
-    id: "elec-mode", category: "Programming", prompt: "Name a mode a robot could have.",
+    id: "elec-mode", category: "Programming", prompt: "Name a robot operating mode.",
     hint: "Think of a named way the same robot could behave under different circumstances.",
     answers: [
       ["Common", "Autonomous mode is familiar because a robot can run a sequence by itself.", "auto", "autonomous", "autonomous mode"],

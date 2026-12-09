@@ -13,7 +13,7 @@ export function DifficultyPicker({value, onChange, disabled = false}: {
       <label key={mode}>
         <input type="radio" name={name} checked={value === mode} onChange={() => onChange(mode)}/>
         <span><strong>{difficultyNames[mode]}</strong>
-          <span>{mode === "easy" ? "BIOBUZZ & match day" : "Technical engineering"}</span>
+          <span>{mode === "easy" ? "FTC seasons & events" : "Technical engineering"}</span>
         </span>
       </label>
     )}</div>

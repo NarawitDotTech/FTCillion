@@ -82,7 +82,7 @@ export const fieldEngineering: Prompt[] = [
     ],
   },
   {
-    id: "eng-test-double", category: "Testing", prompt: "Name a substitute for a game piece.",
+    id: "eng-test-double", category: "Testing", prompt: "Name a practice game piece.",
     hint: "Think of a substitute that shares some useful property with the real piece.",
     answers: [
       ["Common", "A practice ball is an easy substitute when testing a ball-handling mechanism.", "ball", "practice ball"],
@@ -132,7 +132,7 @@ export const fieldEngineering: Prompt[] = [
     ],
   },
   {
-    id: "eng-connection", category: "Team engineering", prompt: "Name an engineering drawing a teammate could use.",
+    id: "eng-connection", category: "Team engineering", prompt: "Name an engineering drawing.",
     hint: "Picture a drawing that helps someone build, connect, or fit a part.",
     answers: [
       ["Common", "A wiring diagram shows a teammate how the electrical parts connect.", "wiring diagram", "wiring schematic"],

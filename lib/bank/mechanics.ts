@@ -22,7 +22,7 @@ export const mechanics: Prompt[] = [
     ],
   },
   {
-    id: "mech-gear", category: "Gears", prompt: "Name a kind of gear.",
+    id: "mech-gear", category: "Gears", prompt: "Name a gear.",
     hint: "Picture the teeth on a gear or how they meet the next gear.",
     answers: [
       ["Common", "The straight teeth of a spur gear make it the example most builders recognize first.", "spur gear", "spur"],
@@ -54,7 +54,7 @@ export const mechanics: Prompt[] = [
     ],
   },
   {
-    id: "mech-belt", category: "Power transmission", prompt: "Name a type of belt that can move a mechanism.",
+    id: "mech-belt", category: "Power transmission", prompt: "Name a drive belt.",
     hint: "Consider the shape of a belt and how it grips a pulley.",
     answers: [
       ["Common", "A timing belt has teeth that engage matching pulley teeth without ordinary frictional slip.", "timing belt", "toothed belt", "synchronous belt"],
@@ -64,7 +64,7 @@ export const mechanics: Prompt[] = [
     ],
   },
   {
-    id: "mech-chain", category: "Power transmission", prompt: "Name a part of a chain drive.",
+    id: "mech-chain", category: "Power transmission", prompt: "Name a chain-drive part.",
     hint: "Follow the chain around its loop and think about what holds it together.",
     answers: [
       ["Common", "A sprocket is easy to spot because its teeth engage the chain.", "sprocket", "drive sprocket"],
@@ -104,7 +104,7 @@ export const mechanics: Prompt[] = [
     ],
   },
   {
-    id: "mech-shaft-shape", category: "Shafts", prompt: "Name a shape for a drive shaft.",
+    id: "mech-shaft-shape", category: "Shafts", prompt: "Name a shaft shape.",
     hint: "Imagine looking straight at the end of the shaft.",
     answers: [
       ["Common", "The six flat faces of a hex shaft are familiar to builders who mount matching hubs.", "hex", "hex shaft", "hexagon", "hexagonal"],
@@ -134,7 +134,7 @@ export const mechanics: Prompt[] = [
     ],
   },
   {
-    id: "mech-spring", category: "Mechanisms", prompt: "Name a kind of spring.",
+    id: "mech-spring", category: "Mechanisms", prompt: "Name a spring.",
     hint: "Springs can store energy by stretching, squashing, twisting, or bending.",
     answers: [
       ["Common", "A compression spring shortens under load and is easy to picture inside a click pen.", "compression spring", "compression"],
@@ -214,7 +214,7 @@ export const mechanics: Prompt[] = [
     ],
   },
   {
-    id: "mech-gripper", category: "Grippers", prompt: "Name a kind of robot gripper.",
+    id: "mech-gripper", category: "Grippers", prompt: "Name a robot gripper.",
     hint: "Consider how a robot hand might surround, pinch, or stick to an object.",
     answers: [
       ["Common", "A claw is the robot hand many teams picture first.", "claw", "claw gripper", "pincer"],
@@ -244,7 +244,7 @@ export const mechanics: Prompt[] = [
     ],
   },
   {
-    id: "mech-frame", category: "Robot structures", prompt: "Name a shape for a frame rail.",
+    id: "mech-frame", category: "Robot structures", prompt: "Name a frame rail shape.",
     hint: "Imagine looking into the cut end of a long piece of frame.",
     answers: [
       ["Common", "A U-channel gives builders a flat base and two sides for mounting parts.", "U channel", "U shaped channel", "channel"],

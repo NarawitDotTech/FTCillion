@@ -121,7 +121,7 @@ export const team: Prompt[] = [
   },
   {
     id: "team-people", category: "Events",
-    prompt: "Name someone you might meet at an FTC event.",
+    prompt: "Name someone at an FTC event.",
     hint: "Imagine walking from the entrance past the pits and on to the field.",
     answers: [
       ["Common", "Drivers are obvious people to meet because spectators can watch them during matches.", "driver", "robot driver", "drive team member"],
@@ -147,7 +147,7 @@ export const team: Prompt[] = [
   },
   {
     id: "team-souvenir", category: "Events",
-    prompt: "Name something you could take home from a tournament.",
+    prompt: "Name a tournament keepsake.",
     hint: "Think of something that might go home in your bag, on your phone, or in your head.",
     answers: [
       ["Common", "Team stickers are familiar souvenirs that fit easily in a pocket.", "stickers", "team sticker", "sticker"],
@@ -251,7 +251,7 @@ export const team: Prompt[] = [
   },
   {
     id: "team-outreach", category: "Outreach",
-    prompt: "Name a place a team could share robotics.",
+    prompt: "Name a place for robotics outreach.",
     hint: "Think of somewhere a person outside your team might get to see or try robotics.",
     answers: [
       ["Common", "A school is an immediate place to introduce more students to the team.", "school", "a school", "school assembly"],
